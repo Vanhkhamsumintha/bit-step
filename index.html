@@ -824,26 +824,43 @@
               <i class="fa-solid fa-user-shield"></i>
             </div>
             <div>
-              <h2 class="text-2xl font-black text-white">ໜ້າແອັດມິນ · ກວດສອບຂໍ້ທີ່ຕອບຜິດ</h2>
+              <h2 class="text-2xl font-black text-white">ໜ້າແອັດມິນ · ກວດສອບຂໍ້ທີ່ຕອບຜິດ & ອັນດັບຄຳຖາມ</h2>
               <p class="text-xs text-slate-400">ກົດໃສ່ຄຳຖາມເພື່ອເບິ່ງ 4 ຕົວເລືອກ, ຕົວເລືອກທີ່ຜິດ (ສີແດງ + ຈຳນວນຄັ້ງ) ແລະ ຄຳຕອບທີ່ຖືກ (ສີຂຽວ)</p>
             </div>
           </div>
 
-          <button onclick="app.logout()" class="btn-3d btn-3d-rose text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            <span>ອອກຈາກແອັດມິນ</span>
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-admin-mode-student" onclick="app.setAdminViewMode('student')"
+              class="py-2 px-3.5 rounded-xl text-xs font-black bg-indigo-600 text-white border border-indigo-400/50 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-user-graduate"></i>
+              <span>ລາຍບຸກຄົນ</span>
+            </button>
+            <button id="btn-admin-rank-wrong" onclick="app.setAdminViewMode('rank-wrong')"
+              class="py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-down-wide-short"></i>
+              <span>ຜິດຫຼາຍ ➔ 0</span>
+            </button>
+            <button id="btn-admin-rank-correct" onclick="app.setAdminViewMode('rank-correct')"
+              class="py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-arrow-up-wide-short"></i>
+              <span>ຖືກຫຼາຍ ➔ 0</span>
+            </button>
+            <button onclick="app.logout()" class="btn-3d btn-3d-rose text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2 ml-1">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>ອອກຈາກແອັດມິນ</span>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-          <div>
+          <div id="admin-student-filter-wrap">
             <label for="admin-student-select" class="block text-xs font-bold text-slate-300 mb-2">ເລືອກນັກຮຽນ:</label>
             <select id="admin-student-select" onchange="app.onAdminFilterChange()"
               class="w-full bg-slate-950/90 border border-slate-700 focus:border-rose-400 text-amber-300 font-bold rounded-xl px-4 py-3 text-sm outline-none">
             </select>
           </div>
 
-          <div>
+          <div id="admin-subject-filter-wrap">
             <label class="block text-xs font-bold text-slate-300 mb-2">ເລືອກວິຊາ:</label>
             <div class="flex gap-2">
               <button id="admin-tab-lao" onclick="app.switchAdminSubjectTab('lao')" class="flex-1 py-3 px-3 rounded-xl text-sm font-bold bg-emerald-600 text-white transition">ພາສາລາວ</button>
@@ -855,7 +872,7 @@
 
         <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-2xl px-4 py-3 mb-4">
           <div id="admin-selected-student-info" class="text-sm font-bold text-white">...</div>
-          <div id="admin-wrong-summary" class="text-xs font-black text-rose-300">0 ຂໍ້ທີ່ຜິດ</div>
+          <div id="admin-wrong-summary" class="text-xs font-black text-rose-300">0 ຂໍ້</div>
         </div>
 
         <div id="admin-wrong-list" class="space-y-2.5">
@@ -872,7 +889,7 @@
       <div class="flex items-start justify-between gap-3 mb-4">
         <div>
           <div id="wrong-detail-meta" class="text-xs font-bold text-amber-300 mb-1"></div>
-          <h3 class="font-black text-xl text-white">ລາຍລະອຽດຄຳຖາມທີ່ຕອບຜິດ</h3>
+          <h3 class="font-black text-xl text-white">ລາຍລະອຽດຄຳຖາມ</h3>
           <span id="wrong-detail-count" class="inline-block mt-2 text-xs rounded-full bg-rose-500/20 text-rose-300 px-3 py-1 font-bold"></span>
         </div>
         <button type="button" onclick="app.closeWrongReportDetail()" class="btn-3d btn-3d-rose rounded-xl px-4 py-2 text-sm font-bold text-white flex-shrink-0">
@@ -1245,7 +1262,7 @@
 {"question":"ເລກສ່ວນ \\(\\frac{10}{4}\\) ກົງກັບເລກສ່ວນປະສົມໃນຂໍ້ໃດ?","choices": ["\\(2\\frac{1}{4}\\)","\\(2\\frac{2}{4}\\)","\\(2\\frac{3}{4}\\)","\\(2\\frac{4}{4}\\)"],"answer":"\\(2\\frac{2}{4}\\)"},
 {"question":"ເນື້ອທີ່ \\(25 000 m\\)\\(^{2}\\) ເທົ່າຈັກ \\(ha?\\)","choices": ["\\(0,25 ha\\)","\\(25 ha\\)","\\(2,5 ha\\)","\\(250 ha\\)"],"answer":"\\(2,5 ha\\)"},
 { question:"\\(X : 3 = 10 : 6\\) ຈໍານວນທີ່ແທນໃສ່ \\(X\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(3\\)","\\(6\\)","\\(5\\)","\\(7\\)"], answer:"\\(5\\)"},
-{ question:"ຈໍານວນ \\(25,0139\\) ກົງກັບຄໍາອ່ານໃນຂໍ້ໃດ?", choices: ["ຊາວຫ້າຈຸດໜຶ່ງຮ້ອຍສາມສິບເກົ້າ","ຊາວຫ້າຈຸດໜຶ່ງພັນສາມສິບເກົ້າ","ຊາວຫ້າຈຸດສູນໜຶ່ງສາມເກົ້າ","ຊາວຫ້າຈຸດໜຶ່ງສາມເກົ້າ"], answer:"ຊາວຫ້າຈຸດໜຶ່ງຮ້ອຍສາມສິບເກົ້າ"},
+{ question:"ຈໍານວນ \\(25,0139\\) ກົງກັບຄໍາອ່ານໃນຂໍ້ໃດ?", choices: ["ຊາວຫ້າຈຸດໜຶ່ງຮ້ອຍສາມສິບເກົ້າ","ຊາວຫ້າຈຸດໜຶ່ງພັນສາມສິບເກົ້າ","ຊາວຫ້າຈຸດສູນໜຶ່ງສາມເກົ້າ","ຊາວຫ້າຈຸດໜຶ່ງສາມເກົ້າ"], answer:"ຊາວຫ້າຈຸດສູນໜຶ່ງສາມເກົ້າ"},
 { question:"ຮູບສີ່ແຈມີເສັ້ນເນັ່ງຈອມຈັກເສັ້ນ?", choices: ["\\(1\\) ເສັ້ນ","\\(2\\) ເສັ້ນ","\\(3\\) ເສັ້ນ","\\(4\\) ເສັ້ນ"], answer:"\\(2\\) ເສັ້ນ"},
 { question:"ຜົນຄູນໜ້ອຍກວ່າ \\(6\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(6 × 0,75\\)","\\(6 × 1,05\\)","\\(6 × 2,04\\)","\\(6 × 1,2 \\)"], answer:"\\(6 × 0,75\\)"},
 { question:"ຜົນຫານຫຼາຍກວ່າ \\(5\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(5 ÷ 1,5\\)","\\(5 ÷ 1\\)","\\(5 ÷ 0,25\\)","\\(5 ÷ 2\\)"], answer:"\\(5 ÷ 0,25\\)"},
@@ -1459,7 +1476,9 @@
     let wrongDetailMetaLabel = '';
     let adminSelectedStudentId = 1;
     let adminActiveSubjectTab = 'lao';
+    let adminViewMode = 'student'; // 'student' | 'rank-wrong' | 'rank-correct'
     let adminStudentsCache = null;
+    let adminQuestionStatsCache = null;
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, ch => ({
@@ -1504,7 +1523,6 @@
       if (countsMap[key] !== undefined) {
         return Number(countsMap[key] || 0);
       }
-      // Fallback for legacy records that only stored lastWrongAnswer
       if (row && row.lastWrongAnswer !== undefined && valuesMatch(row.lastWrongAnswer, choice) && !valuesMatch(choice, row.correctAnswer)) {
         return Number(row.count || 1);
       }
@@ -1606,12 +1624,11 @@
           return;
         }
 
-        // Check x<id> code (e.g. x12 or X12) -> student login with NO cooldown
         const xMatch = inputVal.match(/^[xX](\d+)$/);
         if (xMatch) {
           const idNum = parseInt(xMatch[1], 10);
           if (!idNum || idNum < 1 || idNum > 17) {
-            alert('ກະລຸນາປ້ອນລະຫັດ x1 ເຖິງ x17 ໃຫ້ຖືກຕ້ອງ!');
+            alert('ລະຫັດບໍ່ຖືກຕ້ອງ');
             return;
           }
           pendingLogin = { id: idNum, noCooldown: true, rawCode: inputVal };
@@ -1624,7 +1641,7 @@
 
         const idNum = parseInt(inputVal, 10);
         if (!/^\d+$/.test(inputVal) || !idNum || idNum < 1 || idNum > 17) {
-          alert('ກະລຸນາປ້ອນລະຫັດນັກຮຽນ 1 ເຖິງ 17, ລະຫັດ x1..x17 ຫຼື ລະຫັດແອັດມິນ 0000 ໃຫ້ຖືກຕ້ອງ!');
+          alert('ລະຫັດບໍ່ຖືກຕ້ອງ');
           return;
         }
         pendingLogin = { id: idNum, noCooldown: false, rawCode: String(idNum) };
@@ -1765,6 +1782,7 @@
         currentUser = null;
         userLevels = { lao: 1, math: 1, sci: 1 };
         adminStudentsCache = null;
+        adminQuestionStatsCache = null;
         document.getElementById('modal-profile').classList.add('hidden');
         this.updateHeaderBadge();
         this.showHome();
@@ -1812,14 +1830,57 @@
         document.getElementById('screen-admin').classList.remove('hidden');
 
         try {
-          const snapshot = await get(ref(db, 'students'));
-          adminStudentsCache = snapshot.exists() ? (snapshot.val() || {}) : {};
+          const [studentsSnap, statsSnap] = await Promise.all([
+            get(ref(db, 'students')),
+            get(ref(db, 'questionStats'))
+          ]);
+          adminStudentsCache = studentsSnap.exists() ? (studentsSnap.val() || {}) : {};
+          adminQuestionStatsCache = statsSnap.exists() ? (statsSnap.val() || {}) : {};
         } catch (err) {
-          console.error("Admin load students error:", err);
+          console.error("Admin load data error:", err);
           adminStudentsCache = {};
+          adminQuestionStatsCache = {};
         }
 
         this.populateAdminStudentSelect();
+        this.setAdminViewMode(adminViewMode);
+      },
+
+      setAdminViewMode(mode) {
+        adminViewMode = mode;
+
+        const btnStudent = document.getElementById('btn-admin-mode-student');
+        const btnWrong = document.getElementById('btn-admin-rank-wrong');
+        const btnCorrect = document.getElementById('btn-admin-rank-correct');
+        const studentWrap = document.getElementById('admin-student-filter-wrap');
+        const subjectWrap = document.getElementById('admin-subject-filter-wrap');
+
+        if (btnStudent) {
+          btnStudent.className = mode === 'student'
+            ? 'py-2 px-3.5 rounded-xl text-xs font-black bg-indigo-600 text-white border border-indigo-400 shadow-lg transition flex items-center gap-1.5'
+            : 'py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition flex items-center gap-1.5';
+        }
+        if (btnWrong) {
+          btnWrong.className = mode === 'rank-wrong'
+            ? 'py-2 px-3.5 rounded-xl text-xs font-black bg-rose-600 text-white border border-rose-300 shadow-lg transition flex items-center gap-1.5'
+            : 'py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 transition flex items-center gap-1.5';
+        }
+        if (btnCorrect) {
+          btnCorrect.className = mode === 'rank-correct'
+            ? 'py-2 px-3.5 rounded-xl text-xs font-black bg-emerald-600 text-white border border-emerald-300 shadow-lg transition flex items-center gap-1.5'
+            : 'py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5';
+        }
+
+        if (studentWrap && subjectWrap) {
+          if (mode === 'student') {
+            studentWrap.classList.remove('hidden');
+            subjectWrap.classList.remove('md:col-span-2');
+          } else {
+            studentWrap.classList.add('hidden');
+            subjectWrap.classList.add('md:col-span-2');
+          }
+        }
+
         this.switchAdminSubjectTab(adminActiveSubjectTab);
       },
 
@@ -1867,13 +1928,194 @@
         this.renderAdminWrongList();
       },
 
+      buildAggregatedQuestionRanking(subject, sortType) {
+        const studentsData = adminStudentsCache || {};
+        const statsData = (adminQuestionStatsCache && adminQuestionStatsCache[subject]) || {};
+        const bankList = QUESTION_BANK[subject] || [];
+        const map = new Map();
+
+        // 1. Seed all questions from QUESTION_BANK so 0-count questions are always included
+        bankList.forEach(item => {
+          const qId = makeQuestionId(subject, item.question);
+          map.set(qId, {
+            id: qId,
+            question: item.question,
+            choices: item.choices || [],
+            correctAnswer: item.answer,
+            wrongCount: 0,
+            correctCount: 0,
+            wrongChoiceCounts: {},
+            count: 0
+          });
+        });
+
+        // 2. Merge aggregated wrong reports across all 17 students
+        for (let id = 1; id <= 17; id++) {
+          const rec = studentsData[`id_${id}`] || {};
+          const subjWrong = (rec.wrongReports && rec.wrongReports[subject]) || {};
+          Object.entries(subjWrong).forEach(([qId, val]) => {
+            if (!val) return;
+            const existing = map.get(qId) || {
+              id: qId,
+              question: val.question || '',
+              choices: Array.isArray(val.choices) ? val.choices : [],
+              correctAnswer: val.correctAnswer || '',
+              wrongCount: 0,
+              correctCount: 0,
+              wrongChoiceCounts: {},
+              count: 0
+            };
+
+            existing.wrongCount += Number(val.count || 0);
+            if (!existing.choices.length && Array.isArray(val.choices)) {
+              existing.choices = val.choices;
+            }
+            if (!existing.correctAnswer && val.correctAnswer) {
+              existing.correctAnswer = val.correctAnswer;
+            }
+
+            if (val.wrongChoiceCounts && typeof val.wrongChoiceCounts === 'object') {
+              Object.entries(val.wrongChoiceCounts).forEach(([cKey, cVal]) => {
+                existing.wrongChoiceCounts[cKey] = Number(existing.wrongChoiceCounts[cKey] || 0) + Number(cVal || 0);
+              });
+            } else if (val.lastWrongAnswer !== undefined && !valuesMatch(val.lastWrongAnswer, existing.correctAnswer)) {
+              const cKey = choiceKey(val.lastWrongAnswer);
+              existing.wrongChoiceCounts[cKey] = Number(existing.wrongChoiceCounts[cKey] || 0) + Number(val.count || 1);
+            }
+
+            map.set(qId, existing);
+          });
+        }
+
+        // 3. Merge global questionStats (tracks both correctCount and wrongCount)
+        Object.entries(statsData).forEach(([qId, val]) => {
+          if (!val) return;
+          const existing = map.get(qId) || {
+            id: qId,
+            question: val.question || '',
+            choices: Array.isArray(val.choices) ? val.choices : [],
+            correctAnswer: val.correctAnswer || '',
+            wrongCount: 0,
+            correctCount: 0,
+            wrongChoiceCounts: {},
+            count: 0
+          };
+
+          existing.correctCount = Math.max(existing.correctCount, Number(val.correctCount || 0));
+          existing.wrongCount = Math.max(existing.wrongCount, Number(val.wrongCount || 0));
+          if (!existing.choices.length && Array.isArray(val.choices)) {
+            existing.choices = val.choices;
+          }
+          if (!existing.correctAnswer && val.correctAnswer) {
+            existing.correctAnswer = val.correctAnswer;
+          }
+
+          if (val.wrongChoiceCounts && typeof val.wrongChoiceCounts === 'object') {
+            Object.entries(val.wrongChoiceCounts).forEach(([cKey, cVal]) => {
+              existing.wrongChoiceCounts[cKey] = Math.max(
+                Number(existing.wrongChoiceCounts[cKey] || 0),
+                Number(cVal || 0)
+              );
+            });
+          }
+
+          map.set(qId, existing);
+        });
+
+        const rows = Array.from(map.values()).map(item => ({
+          ...item,
+          count: item.wrongCount
+        }));
+
+        if (sortType === 'rank-correct') {
+          rows.sort((a, b) => (b.correctCount - a.correctCount) || (a.wrongCount - b.wrongCount));
+        } else {
+          rows.sort((a, b) => (b.wrongCount - a.wrongCount) || (a.correctCount - b.correctCount));
+        }
+
+        return rows;
+      },
+
       renderAdminWrongList() {
         const subjNames = { lao: "ພາສາລາວ", math: "ຄະນິດສາດ", sci: "ວິທະຍາສາດ" };
-        const studentName = STUDENTS[adminSelectedStudentId] || `ID ${adminSelectedStudentId}`;
         const infoEl = document.getElementById('admin-selected-student-info');
         const summaryEl = document.getElementById('admin-wrong-summary');
         const listEl = document.getElementById('admin-wrong-list');
 
+        if (adminViewMode === 'rank-wrong' || adminViewMode === 'rank-correct') {
+          const isMostWrong = adminViewMode === 'rank-wrong';
+          const rows = this.buildAggregatedQuestionRanking(adminActiveSubjectTab, adminViewMode);
+
+          currentWrongReportList = rows;
+          wrongDetailMetaLabel = `${isMostWrong ? 'ອັນດັບຄຳຖາມ: ຜິດຫຼາຍ ➔ 0' : 'ອັນດັບຄຳຖາມ: ຖືກຫຼາຍ ➔ 0'} · ${subjNames[adminActiveSubjectTab]}`;
+
+          if (infoEl) {
+            infoEl.innerHTML = isMostWrong
+              ? `<span class="text-rose-400"><i class="fa-solid fa-arrow-down-wide-short mr-1.5"></i>ອັນດັບຄຳຖາມ (ຜິດຫຼາຍ ➔ 0)</span> · <span class="text-emerald-300">${subjNames[adminActiveSubjectTab]}</span>`
+              : `<span class="text-emerald-400"><i class="fa-solid fa-arrow-up-wide-short mr-1.5"></i>ອັນດັບຄຳຖາມ (ຖືກຫຼາຍ ➔ 0)</span> · <span class="text-amber-300">${subjNames[adminActiveSubjectTab]}</span>`;
+          }
+
+          if (summaryEl) {
+            summaryEl.className = isMostWrong ? 'text-xs font-black text-rose-300' : 'text-xs font-black text-emerald-300';
+            summaryEl.innerText = `ທັງໝົດ ${rows.length} ຄຳຖາມ`;
+          }
+
+          if (!listEl) return;
+          if (!rows.length) {
+            listEl.innerHTML = `<div class="text-center text-slate-400 py-10 bg-slate-950/50 rounded-2xl border border-slate-800">ບໍ່ມີຄຳຖາມໃນວິຊານີ້</div>`;
+            return;
+          }
+
+          listEl.innerHTML = '';
+          rows.forEach((row, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `wrong-report-row w-full rounded-2xl p-4 flex items-center justify-between gap-3 text-left transition cursor-pointer ${
+              isMostWrong ? 'hover:border-rose-400/70' : 'hover:border-emerald-400/70'
+            } hover:bg-slate-900/90`;
+
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+            const rank = document.createElement('span');
+            rank.className = isMostWrong
+              ? 'w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center text-sm font-black flex-shrink-0'
+              : 'w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm font-black flex-shrink-0';
+            rank.innerText = String(idx + 1);
+
+            const qDiv = document.createElement('div');
+            qDiv.className = 'text-sm md:text-base font-bold text-white break-words min-w-0';
+            qDiv.innerHTML = renderRichContent(row.question || '');
+
+            left.append(rank, qDiv);
+
+            const right = document.createElement('div');
+            right.className = 'flex items-center gap-2 flex-shrink-0';
+
+            const primaryBadge = document.createElement('span');
+            if (isMostWrong) {
+              primaryBadge.className = 'text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+              primaryBadge.textContent = `ຜິດ ${Number(row.wrongCount || 0)} ຄັ້ງ`;
+            } else {
+              primaryBadge.className = 'text-xs font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+              primaryBadge.textContent = `ຖືກ ${Number(row.correctCount || 0)} ຄັ້ງ`;
+            }
+
+            const eyeIcon = document.createElement('i');
+            eyeIcon.className = 'fa-solid fa-chevron-right text-slate-400 text-xs';
+
+            right.append(primaryBadge, eyeIcon);
+            btn.append(left, right);
+            btn.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
+            listEl.appendChild(btn);
+          });
+
+          typesetMathIn(listEl);
+          return;
+        }
+
+        // Individual student wrong report mode
+        const studentName = STUDENTS[adminSelectedStudentId] || `ID ${adminSelectedStudentId}`;
         if (infoEl) {
           infoEl.innerHTML = `<span class="text-amber-400">[${adminSelectedStudentId}]</span> ${escapeHtml(studentName)} · <span class="text-emerald-300">${subjNames[adminActiveSubjectTab]}</span>`;
         }
@@ -1890,6 +2132,7 @@
         wrongDetailMetaLabel = `[${adminSelectedStudentId}] ${studentName} · ${subjNames[adminActiveSubjectTab]}`;
 
         if (summaryEl) {
+          summaryEl.className = 'text-xs font-black text-rose-300';
           summaryEl.innerText = `${rows.length} ຂໍ້ທີ່ຜິດ`;
         }
 
@@ -2093,6 +2336,34 @@
         }
       },
 
+      async saveGlobalQuestionStat(entry, isCorrect) {
+        if (!activeSubject || !entry || !entry.id) return;
+        const statRef = ref(db, `questionStats/${activeSubject}/${entry.id}`);
+        const cKey = isCorrect ? null : choiceKey(entry.selectedAnswer);
+
+        await runTransaction(statRef, currentData => {
+          const base = currentData || {};
+          const prevWrongChoices = (base.wrongChoiceCounts && typeof base.wrongChoiceCounts === 'object')
+            ? { ...base.wrongChoiceCounts }
+            : {};
+
+          if (!isCorrect && cKey) {
+            prevWrongChoices[cKey] = Number(prevWrongChoices[cKey] || 0) + 1;
+          }
+
+          return {
+            questionId: entry.id,
+            question: entry.question,
+            choices: entry.choices,
+            correctAnswer: entry.correctAnswer,
+            wrongChoiceCounts: prevWrongChoices,
+            correctCount: Number(base.correctCount || 0) + (isCorrect ? 1 : 0),
+            wrongCount: Number(base.wrongCount || 0) + (isCorrect ? 0 : 1),
+            updatedAt: Date.now()
+          };
+        });
+      },
+
       async submitQuiz(submitType = 'manual') {
         if (this._submittingQuiz) return;
         this._submittingQuiz = true;
@@ -2101,19 +2372,40 @@
         let hasWrong = false;
         let hasUnanswered = false;
         const wrongEntries = [];
+        const statPromises = [];
 
         for (let i = 0; i < 30; i++) {
+          const qItem = quizQuestions[i];
+          const qId = qItem.id || makeQuestionId(activeSubject, qItem.question);
           if (userAnswers[i] === null) {
             hasUnanswered = true;
-          } else if (userAnswers[i] !== quizQuestions[i].answer) {
+          } else if (userAnswers[i] !== qItem.answer) {
             hasWrong = true;
-            wrongEntries.push({
-              id: quizQuestions[i].id || makeQuestionId(activeSubject, quizQuestions[i].question),
-              question: quizQuestions[i].question,
-              choices: quizQuestions[i].choices,
-              correctAnswer: quizQuestions[i].answer,
+            const entry = {
+              id: qId,
+              question: qItem.question,
+              choices: qItem.choices,
+              correctAnswer: qItem.answer,
               selectedAnswer: userAnswers[i]
-            });
+            };
+            wrongEntries.push(entry);
+            statPromises.push(this.saveGlobalQuestionStat(entry, false));
+          } else {
+            statPromises.push(this.saveGlobalQuestionStat({
+              id: qId,
+              question: qItem.question,
+              choices: qItem.choices,
+              correctAnswer: qItem.answer,
+              selectedAnswer: userAnswers[i]
+            }, true));
+          }
+        }
+
+        if (statPromises.length) {
+          try {
+            await Promise.all(statPromises);
+          } catch (err) {
+            console.error('Global question stats save failed:', err);
           }
         }
 
@@ -2254,7 +2546,15 @@
         if (metaEl) metaEl.innerText = wrongDetailMetaLabel || '';
 
         const countEl = document.getElementById('wrong-detail-count');
-        if (countEl) countEl.innerText = `ຕອບຜິດທັງໝົດ ${Number(row.count || 0)} ຄັ້ງ`;
+        if (countEl) {
+          const wCount = Number(row.wrongCount !== undefined ? row.wrongCount : (row.count || 0));
+          if (row.correctCount !== undefined) {
+            const cCount = Number(row.correctCount || 0);
+            countEl.innerText = `ຕອບຖືກ ${cCount} ຄັ້ງ · ຕອບຜິດ ${wCount} ຄັ້ງ`;
+          } else {
+            countEl.innerText = `ຕອບຜິດທັງໝົດ ${wCount} ຄັ້ງ`;
+          }
+        }
 
         const indicator = document.getElementById('wrong-detail-pagination-indicator');
         if (indicator) {
@@ -2391,7 +2691,6 @@
 
       async handleQuizFailure(reason) {
         this.clearIntervals();
-        // No-cooldown users (e.g. x12) do not get cooldownUntil and can continue playing immediately
         if (currentUser && !currentUser.isGuest && !currentUser.isAdmin && !currentUser.noCooldown) {
           try {
             const userRef = ref(db, `students/id_${currentUser.id}`);
