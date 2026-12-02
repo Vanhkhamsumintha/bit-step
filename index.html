@@ -56,7 +56,6 @@
       user-select: none;
     }
 
-    /* 3D Button Effects */
     .btn-3d {
       transition: all 0.15s ease;
       box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3), 0 10px 15px -3px rgba(0, 0, 0, 0.4);
@@ -97,7 +96,6 @@
       border-bottom: 4px solid #3730a3;
     }
 
-    /* Choice Green Highlight Active State */
     .choice-selected {
       background: linear-gradient(135deg, #15803d, #166534) !important;
       border-color: #4ade80 !important;
@@ -105,7 +103,6 @@
       transform: scale(1.01);
     }
 
-    /* Glossy 3D Cards */
     .card-3d {
       background: rgba(30, 41, 59, 0.75);
       backdrop-filter: blur(16px);
@@ -113,7 +110,6 @@
       box-shadow: 0 20px 30px -10px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2);
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -241,6 +237,9 @@
     #wrong-report-list mjx-container,
     #wrong-report-detail mjx-container,
     #admin-wrong-list mjx-container,
+    #subject-full-report-list mjx-container,
+    #public-ranking-list mjx-container,
+    #mirror-stage-container mjx-container,
     .question-box-fixed mjx-container,
     .choice-btn-fixed mjx-container {
       display: inline-block;
@@ -475,7 +474,7 @@
 
   <!-- TOP BAR / HEADER -->
   <header id="top-bar" class="w-full bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 sticky top-0 z-40 shadow-lg">
-    <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
       <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showHome()">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 font-bold text-xl">
           <i class="fa-solid fa-brain"></i>
@@ -487,10 +486,31 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-3">
-        <button id="btn-top-admin" onclick="app.showAdminPanel()" class="hidden px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 rounded-xl text-rose-300 font-bold text-sm flex items-center gap-2 transition">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-top-admin" onclick="app.showAdminPanel()" class="hidden px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 rounded-xl text-rose-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
           <i class="fa-solid fa-user-shield"></i>
           <span>ແອັດມິນ</span>
+        </button>
+
+        <button id="btn-top-online" onclick="app.showOnlineUsers()" class="hidden px-3 py-2 bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-400/40 rounded-xl text-cyan-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block"></span>
+          <span>ກຳລັງອອນລາຍ</span>
+          <span id="online-count-badge" class="px-1.5 py-0.5 rounded-full bg-cyan-500/25 text-[11px] font-black">0</span>
+        </button>
+
+        <button onclick="app.showPublicQuestionRanking('most-correct')" class="px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-400/40 rounded-xl text-emerald-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-circle-check"></i>
+          <span>ຕອບຖືກຫຼາຍສຸດ</span>
+        </button>
+
+        <button onclick="app.showPublicQuestionRanking('most-wrong')" class="px-3 py-2 bg-rose-600/20 hover:bg-rose-600/35 border border-rose-400/40 rounded-xl text-rose-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-circle-xmark"></i>
+          <span>ຕອບຜິດຫຼາຍສຸດ</span>
+        </button>
+
+        <button onclick="app.showFullSubjectReport()" class="px-3 py-2 bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-400/40 rounded-xl text-indigo-300 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-file-lines"></i>
+          <span>ລາຍງານທຸກຂໍ້</span>
         </button>
 
         <div id="user-profile-badge" class="hidden flex items-center bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/60 rounded-full py-1.5 px-3 cursor-pointer transition" onclick="app.toggleProfileModal()">
@@ -504,11 +524,11 @@
           <i class="fa-solid fa-chevron-down text-xs text-slate-400 ml-2"></i>
         </div>
 
-        <button onclick="app.showLeaderboard()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-amber-400 font-bold text-sm flex items-center gap-2 transition">
+        <button onclick="app.showLeaderboard()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-amber-400 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
           <i class="fa-solid fa-trophy text-amber-400"></i>
-          <span class="hidden sm:inline">ຕາຕະລາງອັນດັບ</span>
+          <span class="hidden md:inline">ຕາຕະລາງອັນດັບ</span>
         </button>
-        <button onclick="app.showDiligence()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-emerald-400 font-bold text-sm flex items-center gap-2 transition">
+        <button onclick="app.showDiligence()" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-emerald-400 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition">
           <i class="fa-solid fa-calendar-check"></i>
           <span>ຄວາມຂະຫຍັນ</span>
         </button>
@@ -528,7 +548,7 @@
         <h2 class="text-2xl font-black text-white mb-2">ເຂົ້າສູ່ລະບົບ</h2>
         <div class="space-y-4">
           <div class="relative">
-            <input type="text" id="input-student-id" inputmode="text" maxlength="5" autocomplete="off" placeholder="ປ້ອນລະຫັດນັກຮຽນ"
+            <input type="password" id="input-student-id" inputmode="text" maxlength="5" autocomplete="off" placeholder="ປ້ອນລະຫັດນັກຮຽນ"
               class="w-full bg-slate-950/80 border-2 border-indigo-500/40 focus:border-indigo-400 text-amber-300 font-extrabold text-center text-xl py-3.5 px-4 rounded-2xl outline-none transition shadow-inner placeholder:text-slate-500 placeholder:text-base placeholder:font-normal">
           </div>
 
@@ -552,10 +572,20 @@
     </section>
 
     <!-- 2. SUBJECT SELECTION SCREEN -->
-    <section id="screen-subjects" class="w-full max-w-3xl space-y-6 hidden">
+    <section id="screen-subjects" class="w-full max-w-4xl space-y-6 hidden">
       <div class="text-center space-y-2">
         <h2 class="text-3xl font-black text-white">ເລືອກວິຊາທີ່ຕ້ອງການຫຼິ້ນ</h2>
         <p class="text-slate-400 text-sm">ແຕ່ລະວິຊາມີ 5 ລະດັບຄວາມຍາກ • 30 ຄຳຖາມ / ຄະນິດ 5 ນາທີ • ວິຊາອື່ນ 3 ນາທີ</p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-2">
+          <button onclick="app.showPublicQuestionRanking('most-correct')" class="px-4 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-400/40 text-emerald-300 text-xs font-black transition flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>ຕອບຖືກຫຼາຍສຸດ</span>
+          </button>
+          <button onclick="app.showPublicQuestionRanking('most-wrong')" class="px-4 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-400/40 text-rose-300 text-xs font-black transition flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-xmark"></i>
+            <span>ຕອບຜິດຫຼາຍສຸດ</span>
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
@@ -633,7 +663,6 @@
           </h4>
         </div>
 
-        <!-- Timer Gauge -->
         <div class="flex items-center gap-3 bg-slate-950/80 border border-amber-500/40 px-5 py-2.5 rounded-2xl shadow-lg">
           <i class="fa-solid fa-stopwatch text-amber-400 text-2xl animate-pulse"></i>
           <div>
@@ -665,16 +694,11 @@
           </div>
         </div>
 
-        <!-- Multiple Choice Options -->
-        <div id="choices-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Options rendered dynamically -->
-        </div>
+        <div id="choices-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
 
-        <!-- Submit Answers Button & Palette -->
         <div class="pt-6 border-t border-slate-800/80 space-y-4">
           <div class="flex items-center justify-between flex-wrap gap-3">
-            <div class="text-xs font-bold text-slate-400 flex items-center gap-2">
-            </div>
+            <div class="text-xs font-bold text-slate-400 flex items-center gap-2"></div>
 
             <div class="flex items-center gap-2">
               <button onclick="app.prevQuestion()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700">
@@ -692,9 +716,7 @@
             </div>
           </div>
 
-          <div id="question-palette-grid" class="grid grid-cols-6 sm:grid-cols-10 gap-2 p-3 bg-slate-950/80 border border-slate-800 rounded-2xl max-h-36 overflow-y-auto">
-            <!-- Rendered 1 to 30 buttons -->
-          </div>
+          <div id="question-palette-grid" class="grid grid-cols-6 sm:grid-cols-10 gap-2 p-3 bg-slate-950/80 border border-slate-800 rounded-2xl max-h-36 overflow-y-auto"></div>
         </div>
       </div>
     </section>
@@ -711,9 +733,9 @@
               <h2 class="text-2xl font-black text-white">ຕາຕະລາງອັນດັບຜູ້ຫຼິ້ນ</h2>
             </div>
           </div>
-          <button onclick="app.showSubjects()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
+          <button onclick="app.backFromSecondaryScreen()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
             <i class="fa-solid fa-arrow-left"></i>
-            <span>ກັບໜ້າວິຊາ</span>
+            <span>ກັບຄືນ</span>
           </button>
         </div>
 
@@ -738,9 +760,7 @@
                 <th class="py-3 px-4 text-center">ລະດັບທີ່ຜ່ານ (Level)</th>
               </tr>
             </thead>
-            <tbody id="leaderboard-tbody" class="divide-y divide-slate-800">
-              <!-- Rendered dynamically -->
-            </tbody>
+            <tbody id="leaderboard-tbody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
       </div>
@@ -760,7 +780,7 @@
             </div>
           </div>
 
-          <button onclick="app.showHome()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl">
+          <button onclick="app.backFromSecondaryScreen()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl">
             <i class="fa-solid fa-arrow-left"></i>
             ກັບຄືນ
           </button>
@@ -779,8 +799,7 @@
                 <th class="p-3">ເຂົ້າໃຊ້ລ່າສຸດ</th>
               </tr>
             </thead>
-            <tbody id="diligence-tbody" class="divide-y divide-slate-800">
-            </tbody>
+            <tbody id="diligence-tbody" class="divide-y divide-slate-800"></tbody>
           </table>
         </div>
       </div>
@@ -815,7 +834,109 @@
       </div>
     </section>
 
-    <!-- 6. ADMIN PANEL SCREEN (CODE 0000) -->
+    <!-- PUBLIC MOST CORRECT / MOST WRONG QUESTION RANKING (NO DELETE FUNCTION) -->
+    <section id="screen-public-ranking" class="w-full max-w-5xl space-y-6 hidden">
+      <div class="card-3d rounded-3xl p-5 md:p-6 border-t-2 border-emerald-500/60">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div id="public-ranking-icon" class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-500/30">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div>
+              <h2 id="public-ranking-heading" class="text-2xl font-black text-white">ຕອບຖືກຫຼາຍສຸດ</h2>
+              <p class="text-xs text-slate-400">ສະຖິຕິລວມຂອງທຸກຄົນ • ເບິ່ງໄດ້ທຸກຄົນ (ໂໝດອ່ານຢ່າງດຽວ ບໍ່ມີຟັງຊັນລ້າງ/ລົບປະຫວັດ)</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button id="pub-mode-correct" onclick="app.switchPublicRankingMode('most-correct')" class="py-2 px-3.5 rounded-xl text-xs font-black bg-emerald-600 text-white transition flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>ຕອບຖືກຫຼາຍສຸດ</span>
+            </button>
+            <button id="pub-mode-wrong" onclick="app.switchPublicRankingMode('most-wrong')" class="py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-circle-xmark"></i>
+              <span>ຕອບຜິດຫຼາຍສຸດ</span>
+            </button>
+            <button onclick="app.backFromSecondaryScreen()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>ກັບຄືນ</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mb-5">
+          <button id="pub-subj-lao" onclick="app.switchPublicRankingSubject('lao')" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 text-white transition">ພາສາລາວ</button>
+          <button id="pub-subj-math" onclick="app.switchPublicRankingSubject('math')" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 transition">ຄະນິດສາດ</button>
+          <button id="pub-subj-sci" onclick="app.switchPublicRankingSubject('sci')" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 transition">ວິທະຍາສາດ</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-2xl px-4 py-3 mb-4">
+          <div id="public-ranking-subtitle" class="text-sm font-bold text-amber-300">...</div>
+          <div id="public-ranking-count" class="text-xs font-black text-indigo-300">0 ຄຳຖາມ</div>
+        </div>
+
+        <div id="public-ranking-list" class="space-y-2.5">
+          <div class="text-center text-slate-400 py-8">ກຳລັງໂຫຼດ...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN-ONLY ONLINE USERS & REAL-TIME SCREEN MIRROR -->
+    <section id="screen-online-users" class="w-full max-w-6xl space-y-6 hidden">
+      <div class="card-3d rounded-3xl p-5 md:p-6 border-t-2 border-cyan-500/60">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl border border-cyan-500/30">
+              <i class="fa-solid fa-desktop"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl font-black text-white">ຜູ້ກຳລັງອອນລາຍ & ສະທ້ອນໜ້າຈໍແບບ Real-Time (ສະເພາະແອັດມິນ)</h2>
+              <p class="text-xs text-slate-400">ລາຍຊື່ຖືກຕັ້ງຄ່າໃຫ້ນິ້ງບໍ່ສະຫຼັບอันดับໄປມາ • ກົດເລືອກຄົນອອນລາຍ (ທັງມືຖື ແລະ คอม) ເພື່ອສະທ້ອນໜ້າຈໍສົດ</p>
+            </div>
+          </div>
+
+          <button onclick="app.backFromSecondaryScreen()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>ກັບຄືນ</span>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: Online User List -->
+          <div class="lg:col-span-4 space-y-3">
+            <div class="flex items-center justify-between bg-slate-950/70 border border-slate-800 rounded-2xl px-4 py-2.5">
+              <span class="text-xs font-bold text-slate-300">ລາຍຊື່ຜູ້ອອນລາຍ (ລຽງຄົງທີ່)</span>
+              <span id="online-panel-total" class="text-xs font-black text-emerald-400">0 ຄົນ</span>
+            </div>
+            <div id="online-users-list" class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+              <div class="text-center text-slate-400 py-8 text-sm">ກຳລັງກວດສອບຜູ້ອອນລາຍ...</div>
+            </div>
+          </div>
+
+          <!-- Right: Live Screen Mirror Stage -->
+          <div class="lg:col-span-8">
+            <div class="bg-slate-950/90 border border-cyan-500/30 rounded-3xl p-4 md:p-5 space-y-4 shadow-2xl">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+                <div>
+                  <div id="mirror-target-name" class="text-lg font-black text-amber-300">ຍັງບໍ່ໄດ້ເລືອກຜູ້ໃຊ້</div>
+                  <div id="mirror-target-meta" class="text-xs text-slate-400">ກົດເລືອກຜູ້ອອນລາຍທາງຊ້າຍມື ເພື່ອເບິ່ງໜ້າຈໍແບບ Real-Time</div>
+                </div>
+                <span id="mirror-live-pill" class="px-3 py-1 rounded-full bg-slate-800 text-slate-400 text-xs font-black">
+                  <i class="fa-solid fa-circle mr-1 text-[10px]"></i>STANDBY
+                </span>
+              </div>
+
+              <div id="mirror-stage-container" class="min-h-[380px] rounded-2xl bg-slate-900/80 border border-slate-800 p-4 flex flex-col justify-center items-center text-center">
+                <i class="fa-solid fa-tv text-5xl text-slate-600 mb-3"></i>
+                <p class="text-slate-400 font-bold">ເລືອກຜູ້ໃຊ້ທີ່ກຳລັງອອນລາຍເພື່ອສະແດງພາບສະທ້ອນໜ້າຈໍ</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ADMIN PANEL SCREEN (CODE xxxx) -->
     <section id="screen-admin" class="w-full max-w-5xl space-y-6 hidden">
       <div class="card-3d rounded-3xl p-5 md:p-6 border-t-2 border-rose-500/60">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
@@ -824,12 +945,17 @@
               <i class="fa-solid fa-user-shield"></i>
             </div>
             <div>
-              <h2 class="text-2xl font-black text-white">ໜ້າແອັດມິນ · ກວດສອບຂໍ້ທີ່ຕອບຜິດ & ອັນດັບຄຳຖາມ</h2>
-              <p class="text-xs text-slate-400">ກົດໃສ່ຄຳຖາມເພື່ອເບິ່ງ 4 ຕົວເລືອກ, ຕົວເລືອກທີ່ຜິດ (ສີແດງ + ຈຳນວນຄັ້ງ) ແລະ ຄຳຕອບທີ່ຖືກ (ສີຂຽວ)</p>
+              <h2 class="text-2xl font-black text-white">ໜ້າແອັດມິນ · ກວດສອບຂໍ້ຜິດ・ຂໍ້ຖືກ & ອັນດັບຄຳຖາມ</h2>
+              <p class="text-xs text-slate-400">ກົດລ້າງປະຫວັດຂໍ້ໃດຂໍ້ໜຶ່ງຂອງຄົນໃດຄົນໜຶ່ງ ຍອດລວມຂອງຂໍ້ນັ້ນຈະຫັກລົບອອກທັນທີ</p>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
+            <button onclick="app.showOnlineUsers()"
+              class="py-2 px-3.5 rounded-xl text-xs font-black bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-400/40 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-desktop"></i>
+              <span>ສະທ້ອນໜ້າຈໍສົດ</span>
+            </button>
             <button id="btn-admin-mode-student" onclick="app.setAdminViewMode('student')"
               class="py-2 px-3.5 rounded-xl text-xs font-black bg-indigo-600 text-white border border-indigo-400/50 transition flex items-center gap-1.5">
               <i class="fa-solid fa-user-graduate"></i>
@@ -844,6 +970,11 @@
               class="py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5">
               <i class="fa-solid fa-arrow-up-wide-short"></i>
               <span>ຖືກຫຼາຍ ➔ 0</span>
+            </button>
+            <button onclick="app.showFullSubjectReport()"
+              class="py-2 px-3.5 rounded-xl text-xs font-black bg-amber-600/25 hover:bg-amber-600/40 text-amber-300 border border-amber-400/40 transition flex items-center gap-1.5">
+              <i class="fa-solid fa-file-lines"></i>
+              <span>ລາຍງານທຸກຂໍ້</span>
             </button>
             <button onclick="app.logout()" class="btn-3d btn-3d-rose text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2 ml-1">
               <i class="fa-solid fa-right-from-bracket"></i>
@@ -881,9 +1012,46 @@
       </div>
     </section>
 
+    <!-- 7. FULL SUBJECT REPORT SCREEN -->
+    <section id="screen-full-report" class="w-full max-w-5xl space-y-6 hidden">
+      <div class="card-3d rounded-3xl p-5 md:p-6 border-t-2 border-amber-500/60">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-2xl border border-amber-500/30">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl font-black text-white">ລາຍງານທຸກຂໍ້ແຕ່ລະວິຊາ (ລຽງແຕ່ຕົ້ນຈົນຈົບ)</h2>
+              <p class="text-xs text-slate-400">ສະແດງຂໍ້ຖືກ・ຂໍ້ຜິດ ແລະ ຈຳນວນຕອບແຕ່ລະຕົວເລືອກ • ກົດເພື່ອເປີດໜ້າຈໍ Overlay ລາຍຊື່ຜູ້ຕອບ ພ້ອມປຸ່ມກັບຄືນ</p>
+            </div>
+          </div>
+
+          <button onclick="app.backFromFullReport()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>ກັບຄືນ</span>
+          </button>
+        </div>
+
+        <div class="flex gap-2 mb-5">
+          <button id="full-report-tab-lao" onclick="app.switchFullReportTab('lao')" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 text-white transition">ພາສາລາວ</button>
+          <button id="full-report-tab-math" onclick="app.switchFullReportTab('math')" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 transition">ຄະນິດສາດ</button>
+          <button id="full-report-tab-sci" onclick="app.switchFullReportTab('sci')" class="flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 transition">ວິທະຍາສາດ</button>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-2xl px-4 py-3 mb-4">
+          <div id="full-report-subject-title" class="text-sm font-bold text-amber-300">...</div>
+          <div id="full-report-total-count" class="text-xs font-black text-indigo-300">0 ຂໍ້</div>
+        </div>
+
+        <div id="subject-full-report-list" class="space-y-3">
+          <div class="text-center text-slate-400 py-8">ກຳລັງໂຫຼດ...</div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- SHARED WRONG QUESTION DETAIL MODAL (USED BY BOTH ADMIN & WRONG REPORT) -->
+  <!-- SHARED WRONG QUESTION DETAIL MODAL -->
   <div id="wrong-report-detail" class="hidden fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-sm items-center justify-center p-3 md:p-6">
     <div class="card-3d w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl p-4 md:p-6 border-t-4 border-indigo-500">
       <div class="flex items-start justify-between gap-3 mb-4">
@@ -893,7 +1061,7 @@
           <span id="wrong-detail-count" class="inline-block mt-2 text-xs rounded-full bg-rose-500/20 text-rose-300 px-3 py-1 font-bold"></span>
         </div>
         <button type="button" onclick="app.closeWrongReportDetail()" class="btn-3d btn-3d-rose rounded-xl px-4 py-2 text-sm font-bold text-white flex-shrink-0">
-          <i class="fa-solid fa-xmark mr-1"></i>ປິດ
+          <i class="fa-solid fa-rotate-left mr-1"></i>ກັບຄືນ
         </button>
       </div>
 
@@ -902,14 +1070,16 @@
         <div id="wrong-detail-question" class="text-lg md:text-xl font-bold text-amber-200 break-words"></div>
       </div>
 
+      <div id="wrong-detail-respondents-bar" class="flex flex-wrap gap-2 mb-4"></div>
+
       <div class="flex flex-wrap items-center gap-4 text-xs font-bold mb-3">
         <span class="flex items-center gap-1.5 text-emerald-400">
           <span class="w-3.5 h-3.5 rounded bg-emerald-600 border border-emerald-300 inline-block"></span>
-          ຄຳຕອບທີ່ຖືກຕ້ອງ
+          ຄຳຕອບທີ່ຖືກຕ້ອງ (ກົດເພື່ອເປີດ Overlay ຜູ້ຕອບຖືກ)
         </span>
         <span class="flex items-center gap-1.5 text-rose-400">
           <span class="w-3.5 h-3.5 rounded bg-rose-700 border border-rose-400 inline-block"></span>
-          ຕົວເລືອກທີ່ເຄີຍຕອບຜິດ (ພ້ອມຈຳນວນຄັ້ງ)
+          ຕົວເລືອກ (ກົດເພື່ອເປີດ Overlay ຜູ້ຕອບຕົວເລືອກນີ້)
         </span>
       </div>
 
@@ -924,6 +1094,31 @@
         <button onclick="app.nextWrongReport()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 border border-slate-700">
           <span>ຂໍ້ຖັດໄປ</span>
           <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESPONDENTS OVERLAY MODAL -->
+  <div id="respondents-overlay-modal" class="hidden fixed inset-0 z-[85] bg-slate-950/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="card-3d w-full max-w-lg max-h-[82vh] overflow-y-auto rounded-3xl p-5 md:p-6 border-t-4 border-amber-400 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <div id="respondents-overlay-subtitle" class="text-xs font-bold text-indigo-300 mb-1">ລາຍຊື່ຜູ້ຕອບ</div>
+          <h3 id="respondents-overlay-title" class="text-lg md:text-xl font-black text-amber-300">...</h3>
+        </div>
+        <button type="button" onclick="app.closeRespondentsOverlay()" class="btn-3d btn-3d-rose rounded-xl px-4 py-2 text-xs font-black text-white flex-shrink-0 flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>ກັບຄືນ</span>
+        </button>
+      </div>
+
+      <div id="respondents-overlay-list" class="space-y-2"></div>
+
+      <div class="pt-2 flex justify-end">
+        <button type="button" onclick="app.closeRespondentsOverlay()" class="w-full sm:w-auto btn-3d btn-3d-blue rounded-xl px-5 py-2.5 text-sm font-black text-white flex items-center justify-center gap-2">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>ກັບຄືນ</span>
         </button>
       </div>
     </div>
@@ -1051,7 +1246,7 @@
   <!-- FIREBASE & APP SCRIPT -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, set, get, update, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getDatabase, ref, set, get, update, remove, runTransaction, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyA2bYEBYCVl7_5M6bvSS_4kEAgBKPjGsW8",
@@ -1066,7 +1261,8 @@
     const firebaseApp = initializeApp(firebaseConfig);
     const db = getDatabase(firebaseApp);
 
-    const ADMIN_CODE = "0000";
+    const ADMIN_CODE = "xxxx";
+    const SESSION_KEY = 'sess_' + Math.random().toString(36).slice(2, 10);
 
     const STUDENTS = {
       1: "ທ້າວ ຈີລະກອນ ດວງດີ",
@@ -1090,370 +1286,13 @@
 
     const QUESTION_BANK = {
       lao: [
-{ question:"ຄວາມໝາຍຂອງການອະພິປາຍແມ່ນຂໍ້ໃດ?", choices: ["ການຄັດຄ້ານຕໍ່ສິ່ງທີ່ບໍ່ດີ","ການສະແດງບົດບາດສົມມຸດ","ການເວົ້າກ່ຽວກັບສິ່ງທີ່ດີຂອງສິ່ງໃດໜຶ່ງ","ການສະແດງຄວາມຄິດເຫັນ 2 ດ້ານ, ເຫດ ແລະ ຜົນ"], answer:"ການສະແດງຄວາມຄິດເຫັນ 2 ດ້ານ, ເຫດ ແລະ ຜົນ"},
-{ question:"ຂໍ້ໃດບົ່ງບອກເຖິງການຂຽນຈົດໝາຍ?", choices: ["ຂຽນຫາຄົນທີ່ບໍ່ຮູ້ຈັກ","ຂຽນສິ່ງທີ່ເຮົາເວົ້າໃຫ້ຄົນຮູ້","ຂຽນບອກສິ່ງໃດສິ່ງໜຶ່ງໃຫ້ອ່ານ","ຂຽນເພື່ອສົ່ງຂ່າວຜູ້ລຶ້ງເຄີຍ ແລະ ຮັກແພງ"], answer:"ຂຽນເພື່ອສົ່ງຂ່າວຜູ້ລຶ້ງເຄີຍ ແລະ ຮັກແພງ"},
-{ question:"ຂໍ້ໃດແມ່ນສະຫຼະປ່ຽນຮູບເມື່ອປະສົມຕົວສະກົດ ງ?", choices: ["ສ + xະ + ງ ປ່ຽນເປັນ ສ + xະ + ງ = ສະງ","ສ + xະ + ງ ປ່ຽນເປັນ ສ + xັ + ງ = ສັງ","ສ + xະ + ງ ປ່ຽນເປັນ ສ + xະ + ງ = ສງະ","ສ + xະ + ງ ປ່ຽນເປັນ ສ + xົ + ງ = ສົງ"], answer:"ສ + xະ + ງ ປ່ຽນເປັນ ສ + xັ + ງ = ສັງ"},
-{ question:"ໃນບົດພັນລະນາເວົ້າເຖິງກະຕ່າຍຕົວໜຶ່ງ, ບົດນີ້ແມ່ນບົດປະເພດໃດ?", choices: ["ພັນລະນະຄົນ","ພັນລະນາວັດຖຸ","ພັນລະນາສັດ","ພັນລະນາພາບ"], answer:"ພັນລະນາສັດ"},
-{ question:"ປະໂຫຍກໃນຂໍ້ໃດແມ່ນເວົ້າເຖິງກາລະປັດຈຸບັນ?", choices: ["ຂ້ອຍໄປວັດມື້ອື່ນ","ຂ້ອຍໄປຕະຫຼາດມາແລ້ວ","ຂ້ອຍຊິເດີນທາງໄປປາກເຊ","ຂ້ອຍພວມຍ່າງໄປໂຮງຮຽນ"], answer:"ຂ້ອຍພວມຍ່າງໄປໂຮງຮຽນ"},
-{ question:"ກອນວັກນີ້ແມ່ນສໍາຜັດຫຍັງ? “ເຮົາພໍ່າພ້ອມ ປູກໄມ້ໃຫ້ຫຼາຍ”", choices: ["ສໍາຜັດສະຫຼະ","ສໍາຜັດພະຍັນຊະນະ","ສໍາຜັດແມ່ນສະກົດ","ສໍາຜັດວັນນະຍຸດ"], answer:"ສໍາຜັດພະຍັນຊະນະ"},
-{ question:"ຂໍ້ໃດແມ່ນຄຸນລັກສະນະຂອງບົດກອນ?", choices: ["ວັກ, ຕອນ, ເຟື້ອງ, ບາດ, ແຖວ","ວັກ, ຕອນ, ເຟື້ອງ, ບາດ, ຄໍາ","ຄໍາ, ຕອນ, ແຖວ, ບາດ","ບາດ, ເລື່ອງ, ວັກ, ແຖວ"], answer:"ວັກ, ຕອນ, ເຟື້ອງ, ບາດ, ຄໍາ"},
-{ question:"ສູງ ແລະ ຕໍ່າແມ່ນຄໍາປະເພດໃດ?", choices: ["ຄໍານາມ","ຄໍາອຸທານ","ຄໍາກໍາມະ","ຄໍາກົງກັນຂ້າມ"], answer:"ຄໍາກົງກັນຂ້າມ"},
-{ question:"ຂໍ້ໃດແມ່ນຄໍາແທນນາມທັງໝົດ?", choices: ["ຂ້ອຍ, ເຈົ້າ, ພວກເຮົາ","ຂ້ອຍ, ແລ່ນ, ງາມ","ສູ, ເຂົາ, ໄປ","ໂຕ, ເພິ່ນ, ຕະຫຼາດ"], answer:"ຂ້ອຍ, ເຈົ້າ, ພວກເຮົາ"},
-{ question:"ຄໍາທີ່ຕື່ມໃສ່ທາງຫຼັງຂອງວັກໃນບົດກອນເອີ້ນວ່າຄໍາຫຍັງ?", choices: ["ຄໍາບຸບພະບົດ","ຄໍາອຸທານ","ຄໍາເຊື່ອມ","ຄໍາສ້ອຍ"], answer:"ຄໍາສ້ອຍ"},
-{ question:"ຖ້າມີຂໍ້ຄວາມອື່ນໆທີ່ຕ້ອງການຂຽນໃສ່ບ່ອນນີ້ແຕ່ຫາກບໍ່ຂຽນເຮົາໃຊ້ ເຄື່ອງໝາຍຫຍັງແທນ?", choices: ["ສອງຈໍ້າ (:)","ສາມຈໍ້າ (...)","ໝາຍຈຸດ (,)","ໝາຍທ້ວງ (!)"], answer:"ສາມຈໍ້າ (...)"},
-{ question:"ຄໍາສັບໃດທີ່ຂຽນຖືກ?", choices: ["ຂີ້ເຫື້ຍອ","ຂີ້ເຫຍອື້","ຂີ້ເຫຍື້ອ","ຂີ້ເຫື່ອຍ"], answer:"ຂີ້ເຫຍື້ອ"},
-{ question:"ຈົ່ງຈັດລຽງປະໂຫຍກລຸ່ມນີ້ໃຫ້ຖືກຕ້ອງດັ່ງ: ເປັນ / . / ຂ້ອຍ/ ເກັ່ງ/ ນັກຮຽນ/", choices: ["ຂ້ອຍເປັນນັກຮຽນເກັ່ງ.","ນັກຮຽນເກັ່ງເປັນຂ້ອຍ.","ເປັນຂ້ອຍນັກຮຽນເກັ່ງ.","ນັກຮຽນເກັ່ງຂ້ອຍເປັນ."], answer:"ຂ້ອຍເປັນນັກຮຽນເກັ່ງ."},
-{ question:"ມື້ໜຶ່ງແມ່ນຄໍາບອກເຖິງຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາບອກເວລາ","ບອກຕອນເຊົ້າ","ຄໍາບອກໃຫ້ຮູ້"], answer:"ຄໍາບອກເວລາ"},
-{ question:"ຄໍາໃຊ້ແທນຕົນເອງທີ່ເປັນທາງການແມ່ນຄໍາໃດ?", choices: ["ຂ້າພະເຈົ້າ","ຂ້ອຍ","ເຮົາ","ກູ"], answer:"ຂ້າພະເຈົ້າ"},
-{ question:"ສະຫຼະໃດເມື່ອປະກອບກັບຄໍາທີ່ມີຕົວສະກົດຮູບຈະປ່ຽນເປັນຮູບອື່ນ?", choices: ["ສະຫຼະ xາ","ສະຫຼະ xຸ","ສະຫຼະ xີ","ສະຫຼະ ໂxະ"], answer:"ສະຫຼະ ໂxະ"},
-{ question:"ສະຫຼະພິເສດໃນພາສາລາວມີຕົວໃດແດ່?", choices: ["ໄx, ໃx, ເxົາ, ເxີ","ໄx, ໃx, ເxົາ, ແx","ໄx, ເx, ເxົາ, xໍາ","ໄx, ໃx, ເxົາ, xໍາ"], answer:"ໄx, ໃx, ເxົາ, xໍາ"},
-{ question:"ຄໍາທີ່ໃຊ້ແທນຊື່ເອີ້ນຂອງຄົນ, ສັດ ແລະ ວັດຖຸສິ່ງຂອງແມ່ນຄໍາຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາແທນນາມ","ຄໍາຄຸນນາມ","ຄໍາກໍາມະ"], answer:"ຄໍາແທນນາມ"},
-{ question:"ຄໍາທີ່ຕື່ມໃສ່ຂ້າງໜ້າຂອງວັກໃນກາບກອນ ເອີ້ນວ່າຫຍັງ?", choices: ["ຄໍາສ້ອຍ","ຄໍາບຸບພະບົດ","ວັກ","ເຟື້ອງ"], answer:"ຄໍາບຸບພະບົດ"},
-{ question:"ຂໍ້ໃດແມ່ນ ຄໍາກໍາມະ ທັງໝົດ?", choices: ["ໄປ, ຂຽນ, ແມວ, ງາມ","ໄປ, ຂຽນ, ຟ້ອນ, ງາມ","ໄປ, ຂຽນ, ຟ້ອນ, ຍ່າງ","ໄປ, ຂຽນ, ຟ້ອນ, ຂ້ອຍ"], answer:"ໄປ, ຂຽນ, ຟ້ອນ, ຍ່າງ"},
-{ question:"ເຄື່ອງໝາຍທີ່ໃຊ້ໝາຍທ້າຍປະໂຫຍກ ເພື່ອສະແດງວ່າໝົດປະໂຫຍກ ຫຼື ໝົດວັກ ແມ່ນຂໍ້ໃດ?", choices: ["( . )","( , )","( : )","( ? )"], answer:"( . )"},
-{ question:"ສະຫຼະ ເxັຍ ເມື່ອປະກອບກັບຕົວສະກົດຈະປ່ຽນຈາກຮູບເດີມໄປເປັນຮູບໃດ?", choices: ["xັx","xຽx","ເxັ","xັຽ"], answer:"xັຽ"},
-{ question:"ຄໍາວ່າ: ປຶ້ມ, ໄກ່, ແມວ, ກະດານ ແມ່ນຄໍາຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາແທນນາມ","ຄໍາກໍາມະ","ຄໍາຄຸນນາມ"], answer:"ຄໍານາມ"},
-{ question:"ເຄື່ອງໝາຍທ້ວງ (!) ແມ່ນໃຫ້ຂຽນຢູ່ທ້າຍຄໍາຫຍັງ?", choices: ["ຄໍາບອກເວລາ","ຄໍາຕໍ່","ຄໍາອຸທານ","ຄໍາເຊື່ອມ"], answer:"ຄໍາອຸທານ"},
-{ question:"ການຂຽນຂ່າວຕ້ອງຂຽນແນວໃດ?", choices: ["ພາສາທ້ອງຖິນທີ່ຈະແຈ້ງ ແລະ ກະທັດຮັດ","ພາສາທີ່ຈະແຈ້ງ ແລະ ກະທັດຮັດ","ພາສາທີ່ຈະແຈ້ງ ແລະ ທັນສະໄໝ","ພາສາທີ່ເປັນເອກະລັກ ແລະ ກະທັດຮັດ"], answer:"ພາສາທີ່ຈະແຈ້ງ ແລະ ກະທັດຮັດ"},
-{ question:"ໃຫ້ສັງເກດເບິ່ງຂໍ້ຄວາມລຸ່ມນີ້ແມ່ນບົດຫຍັງ? (ນາງ ວັນແກ້ວ ເປັນນັກຮຽນ ປ.5 ລາວມີຄວາມສົນໃຈຕໍ່ອາຊີບການປົກປັກຮັກສາປ່າໄມ້)", choices: ["ບົດສະເໜີ","ບົດລາຍງານ","ບົດອະທິບາຍ","ບົດຊັກຊວນ"], answer:"ບົດລາຍງານ"},
-{ question:"ຂໍ້ໃດແມ່ນການສະແດງເຖິງສະຖານທີ່?", choices: ["ນັກຮຽນເກັ່ງ","ຕົ້ນໄມ້ທີ່ຂຽວງາມ","ໂຮງຮຽນປະຖົມ","ຂອງຂວັນວັນຄູ"], answer:"ໂຮງຮຽນປະຖົມ"},
-{ question:"ຄໍາໃນວົງເລັບລຸ່ມນີ້ ແມ່ນຢູ່ພາກໃດ? ຂອງໂຄງຮ່າງໃບຄໍາຮ້ອງ. (ບ້ານ, ເມືອງ ແລະ ແຂວງ)", choices: ["ພາກຕົ້ນ","ພາກແນະນໍາຕົນເອງ","ພາກເນື້ອໃນ","ພາກສະຫຼຸບ"], answer:"ພາກແນະນໍາຕົນເອງ"},
-{ question:"ໂຄງຮ່າງພັນລະນາມີຈັກພາກສ່ວນ?", choices: ["4 ພາກສ່ວນ","5 ພາກສ່ວນ","6 ພາກສ່ວນ","7 ພາກສ່ວນ"], answer:"4 ພາກສ່ວນ"},
-{ question:"ການກະຈາຍຂ່າວຜ່ານສື່ມວນຊົນມີຫຍັງແດ່?", choices: ["ໜັງສືພິມ, ວິທະຍຸ, ຄົນອື່ນ","ໜັງສືພິມ, ອ້າຍ ນ້ອງ, ໂທລະພາບ","ໝູ່ເພື່ອນ, ວິທະຍຸ, ໂທລະພາບ","ໜັງສືພິມ, ວິທະຍຸ, ໂທລະພາບ"], answer:"ໜັງສືພິມ, ວິທະຍຸ, ໂທລະພາບ"},
-{ question:"ຂໍ້ມູນລາຍງານຂ່າວເຫດການໃດໜຶ່ງຄວນລາຍງານແນວໃດ?", choices: ["ຄວາມຈິງ ແຕ່ກວດສອບບໍ່ໄດ້","ຄວາມຈິງ ແລະ ກວດສອບໄດ້","ບໍ່ມີຄວາມຈິງ ແລະ ກວດສອບໄດ້","ສະຖານທີ່ ແລະ ກວດສອບໄດ້"], answer:"ຄວາມຈິງ ແລະ ກວດສອບໄດ້"},
-{ question:"ຕອນທ້າຍບົດນິທານຄາຖາສາມຫຼອດສອນກ່ຽວກັບຫຍັງ?", choices: ["ຄວາມດື້ດ້ານ","ຄວາມເອົາແຕ່ໃຈ","ຄວາມອົດທົນ","ຄວາມດຸໝັ່ນ, ຄວາມອົດທົນ"], answer:"ຄວາມດຸໝັ່ນ, ຄວາມອົດທົນ"},
-{ question:"ຄໍາບຸບພະບົດແມ່ນຫຍັງ?", choices: ["ຄໍາຕື່ມໃສ່ທາງກາງຂອງກາບກອນ","ຄໍາຕື່ມໃສ່ຂ້າງໜ້າຂອງກາບກອນ","ຄໍາຕື່ມໃສ່ຂ້າງຫຼັງຂອງກາບກອນ","ຄໍາຕື່ມໃສ່ຕອນຕົ້ນຂອງກາບກອນ"], answer:"ຄໍາຕື່ມໃສ່ຂ້າງໜ້າຂອງກາບກອນ"},
-{ question:"ບົດທີ່ມີ ຫົວຂໍ້, ແຜນວາດ, ຮູບປະກອບ ແລະ ຄໍາສະຫຼຸບກ່ຽວກັບຫົວຂໍ້ ແມ່ນບົດຫຍັງ?", choices: ["ບົດໂຄສະນາ","ບົດອະທິບາຍ","ບົດກອນ","ບົດລາຍງານ"], answer:"ບົດລາຍງານ"},
-{ question:"ປະໂຫຍກໃດແມ່ນການຊັກຊວນ?", choices: ["ເຈົ້າໄປໂຮງຮຽນນໍາຂ້ອຍບໍ","ເຈົ້າຕ້ອງໄປໂຮງຮຽນ","ຂ້ອຍໄປໂຮງຮຽນນໍາອ້າຍ","ຂ້ອຍໄປໂຮງຮຽນນໍາໝູ່"], answer:"ເຈົ້າໄປໂຮງຮຽນນໍາຂ້ອຍບໍ"},
-{ question:"ໂຄງຮ່າງຂອງໃບຄໍາຮ້ອງມີພາກສ່ວນໃດແດ່?", choices: ["ພາກຕົ້ນ, ແນະນໍາຕົນເອງ, ສະຫຼຸບ","ພາກຕົ້ນ, ແນະນໍາຕົນເອງ, ເນື້ອໃນ, ສະຫຼຸບ","ພາກຕົ້ນ, ເນື້ອໃນ, ສະຫຼຸບ","ພາກຕົ້ນ, ແນະນໍາຕົນເອງ, ເນື້ອໃນ"], answer:"ພາກຕົ້ນ, ແນະນໍາຕົນເອງ, ເນື້ອໃນ, ສະຫຼຸບ"},
-{ question:"ປະໂຫຍກໃນວົງເລັບລຸ່ມນີ້ ແມ່ນຢູ່ຂັ້ນຕອນໃດ? ຂອງໂຄງຮ່າງບົດພັນລະນາຄົນ (ການປະຕິບັດທີ່ສະແດງອອກໃນດ້ານການຮຽນ)", choices: ["ຫົວຂໍ້","ເປີດຫົວເລື່ອງ","ເນື້ອເລື່ອງ","ສະຫຼຸບເລື່ອງ"], answer:"ເນື້ອເລື່ອງ"},
-{ question:"ພາກສ່ວນຂອງກາບກອນມີຫຍັງແດ່?", choices: ["ຄໍາ, ຕອນ, ວັກ, ເຟື້ອງ, ຂ້າງໜ້າ","ຄໍາ, ຕອນ, ວັກ, ເຟື້ອງ, ບາດ","ຄໍາ, ຕອນ, ວັກ, ບາດ, ຂ້າງຫຼັງ","ຄໍາ, ຕອນ, ເຟື້ອງ, ບາດ, ຕອນໜ້າ"], answer:"ຄໍາ, ຕອນ, ເຟື້ອງ, ບາດ, ຕອນໜ້າ"},
-{ question:"ພາກສ່ວນຂອງປະໂຫຍກປະກອບມີຫຍັງແດ່?", choices: ["ຄໍາຕົວຕັ້ງ, ຄໍາກໍາມະ ແລະ ຄໍາປະກອບ","ຄໍາຕົວຕັ້ງ, ຄໍານາມ ແລະ ຄໍາປະກອບ","ຄໍາຕົວຕັ້ງ, ຄໍາຄຸນນາມ ແລະ ຄໍາປະກອບ","ຄໍາຕົວຕັ້ງ, ຄໍາອຸທານ ແລະ ຄໍາປະກອບ"], answer:"ຄໍາຕົວຕັ້ງ, ຄໍາກໍາມະ ແລະ ຄໍາປະກອບ"},
-{ question:"ເຄື່ອງໝາຍທີ່ເພິ່ນໃຊ້ເພື່ອໃຫ້ນັກຮຽນອ່ານ, ຕ້ອງຢຸດເຊົາໜ້ອຍໜຶ່ງມີເຄື່ອງໝາຍແນວໃດ?", choices: ["ຈໍ້າເມັດ ແລະ ສອງຈໍ້າ","ຈຸດ ແລະ ຈໍ້າຈຸດ","ຈໍ້າເມັດ ແລະ ສາມຈໍ້າ","ຈຸດ ແລະ ສອງຈໍ້າ"], answer:"ຈຸດ ແລະ ຈໍ້າຈຸດ"},
-{ question:"ຂໍ້ໃດແມ່ນປະໂຫຍກທີ່ມີຄໍາອຸທານ?", choices: ["ດີແທ້, ມະນີ ເປັນເຍົາວະຊົນດີເດັ່ນ","ດີຫຼາຍ, ມະນີ ເປັນເຍົາວະຊົນດີເດັ່ນ","ຊົມເຊີຍ, ມະນີ ເປັນເຍົາວະຊົນຄົນເກັ່ງ","ເກັ່ງແທ້, ມະນີ ເປັນເຍົາວະຊົນຄົນເກັ່ງ"], answer:"ຊົມເຊີຍ, ມະນີ ເປັນເຍົາວະຊົນຄົນເກັ່ງ"},
-{ question:"ຂໍ້ໃດແມ່ນປະໂຫຍກຄໍາສັ່ງ?", choices: ["ຢ່າຫຼິ້ນນໍາໝູ່ແຮງຫຼາຍ","ຢ່າຫຼິ້ນໄຟຟ້າມັນອັນຕະລາຍ","ຢ່າຫຼິ້ນນໍາ້ຫຼາຍເດີ","ຢ່າຫຼິ້ນຂອງມີຄົມເດັດຂາດ"], answer:"ຢ່າຫຼິ້ນຂອງມີຄົມເດັດຂາດ"},
-{ question:"ປະໂຫຍກແມ່ນຫຍັງ?", choices: ["ປະໂຫຍກແມ່ນຄໍາຂະຫຍາຍ","ປະໂຫຍກແມ່ນຂໍ້ຄວາມທີ່ສື່ຄວາມໜາຍໄດ້ຄົບຖ້ວນ","ປະໂຫຍກແມ່ນຄໍາປະກອບ","ປະໂຫຍກແມ່ນຂໍ້ຄວາມທີ່ສື່ຄວາມໜາຍໄດ້"], answer:"ປະໂຫຍກແມ່ນຂໍ້ຄວາມທີ່ສື່ຄວາມໜາຍໄດ້ຄົບຖ້ວນ"},
-{ question:"ສູງເຕ່ວເວວບໍ່ມີຂໍ້ ຕໍ່າອໍ້ປໍ້ມີຂໍ້ທຸກຕາແມ່ນຫຍັງ?", choices: ["ຕົ້ນກ້ວຍ ແລະ ໝາກນັດ","ຕົ້ນກ້ວຍ ແລະ ໝາກກະທັນ","ຕົ້ນກ້ວຍ ແລະ ໝາກມ່ວງ","ຕົ້ນກ້ວຍ ແລະ ໝາກສີດາ"], answer:"ຕົ້ນກ້ວຍ ແລະ ໝາກນັດ"},
-{ question:"ຈົ່ງສັງເກດເບິ່ງຄໍາເວົ້າລຸ່ມນີ້ແມ່ນຂໍ້ໃດທີ່ເປັນຄໍາແທນນາມທັງໝົດ?", choices: ["ທ່ານ, ລາວ, ເວົ້າ, ໂຕະ","ທ່ານ, ລາວ, ຂ້ານ້ອຍ, ພວກເຮົາ","ທ່ານ, ລາວ, ຂ້ານ້ອຍ, ນົບໄຫວ້","ທ່ານ, ລາວ, ເວົ້າ, ໂດຍ"], answer:"ທ່ານ, ລາວ, ຂ້ານ້ອຍ, ພວກເຮົາ"},
-{ question:"ຄໍາສັບທີ່ຂຽນຖືກຕ້ອງ?", choices: ["ວິສະວາກອນ","ວິສາວະກອນ","ວິສະວະກອນ","ວິດສະວະກອນ"], answer:"ວິສະວະກອນ"},
-{ question:"ເຟື້ອງ ແມ່ນມີຈັກແຖວຂອງກາບກອນ?", choices: ["ມີ 4 ແຖວຂອງກາບກອນ","ມີ 3 ແຖວຂອງກາບກອນ","ມີ 2 ແຖວຂອງກາບກອນ","ມີ 1 ແຖວຂອງກາບກອນ"], answer:"ມີ 2 ແຖວຂອງກາບກອນ"},
-{ question:"ຄໍາວ່າ: ບູຮານສະຖານ ແປວ່າຫຍັງ?", choices: ["ສະຖານທີ່ເກົ່າແກ່ ບ່ອນທີ່ຄົນບູຮານໄດ້ສ້າງໄວ້","ສະຖານທີ່ເກົ່າແກ່ ທີ່ເກີດຂຶ້ນດ້ວຍທໍາມະຊາດ","ວັດຖຸທີ່ເກົ່າແກ່ ທີ່ເກີດຂຶ້ນດ້ວຍທໍາມະຊາດ","ວັດຖຸທີ່ເກົ່າແກ່ ບ່ອນທີ່ຄົນບູຮານໄດ້ສ້າງໄວ້"], answer:"ສະຖານທີ່ເກົ່າແກ່ ບ່ອນທີ່ຄົນບູຮານໄດ້ສ້າງໄວ້"},
-{ question:"ພະຍັນຊະນະ ທີ່ມີຫາງຂຶ້ນເທິງ ຫຼື ລົງລຸ່ມໃນພາສາລາວແມ່ນຂໍ້ໃດ?", choices: ["ງ, ຊ, ປ, ຝ, ຟ, ຢ, ຖ","ງ, ວ, ປ, ຝ, ຟ, ຢ","ທ, ນ, ປ, ຝ, ຟ, ດ, ຍ","ພ, ຕ, ຝ, ຟ, ຢ"], answer:"ງ, ຊ, ປ, ຝ, ຟ, ຢ, ຖ"},
-{ question:"ໃນພາສາລາວສຽງວັນນະຍຸດ (ສຽງສາມັນ) ມີລະດັບສຽງແນວໃດ?", choices: ["ເປັນສຽງກາງສະເໜີ","ເປັນສຽງສູງສະເໜີ ຫຼື ຕໍ່າສະເໜີ","ເປັນສຽງສູງຕົກ","ເປັນສຽງກາງຕົກ"], answer:"ເປັນສຽງສູງສະເໜີ ຫຼື ຕໍ່າສະເໜີ"},
-{ question:"ພະຍັນຊະນະມີໜ້າທີ່ຫຍັງ?", choices: ["ເປັນພະຍັນຊະນະຕົ້ນພະຍາງ, ທ້າຍພະຍາງ ຫຼື ຕົວສະກົດ","ເປັນພະຍັນຊະນະຕົ້ນພະຍາງ, ສະຫຼະ ຫຼື ຕົວສະກົດ","ເປັນພະຍັນຊະນະຕົ້ນພະຍາງ, ທ້າຍພະຍາງ ຫຼື ວັນນະຍຸດ","ວັນນະຍຸດ, ທ້າຍພະຍາງ ຫຼື ຕົວສະກົດ"], answer:"ເປັນພະຍັນຊະນະຕົ້ນພະຍາງ, ທ້າຍພະຍາງ ຫຼື ຕົວສະກົດ"},
-{ question:"ຊະນິດຂອງສຽງໃນພາສາລາວທີ່ຄົບຖ້ວນແມ່ນຂໍ້ໃດ?", choices: ["ສຽງພະຍັນຊະນະ ແລະ ສຽງວັນນະຍຸດ","ສຽງພະຍັນຊະນະ ແລະ ສຽງສະຫຼະ","ສຽງສະຫຼະ, ສຽງພະຍັນຊະນະ ແລະ ສຽງວັນນະຍຸດ","ສຽງສະຫຼະ ແລະ ສຽງວັນນະຍຸດ"], answer:"ສຽງສະຫຼະ, ສຽງພະຍັນຊະນະ ແລະ ສຽງວັນນະຍຸດ"},
-{ question:"ຂໍ້ໃດແມ່ນພະຍັນຊະນະຄວບ (ອັກສອນຄວບ)?", choices: ["ວ, ດ, ຣ","ວ, ລ, ຣ","ວ, ລ, ຮ","ບ, ລ, ຣ"], answer:"ວ, ລ, ຣ"},
-{ question:"ປະໂຫຍກໃດແມ່ນຄໍາຫຍໍ້ຂອງ (ສກມ)", choices: ["ສາດສະດາຈານ","ສາທາລະນະສຸກ","ສຶກສາທິການ ແລະ ກິລາເມືອງ","ສະຫະປະຊາຊາດ"], answer:"ສຶກສາທິການ ແລະ ກິລາເມືອງ"},
-{ question:"ພະຍັນຊະນະທີ່ເປັນຕົວສະກົດມີຕົວໃດແດ່?", choices: ["ກ, ງ, ຍ, ຜ, ນ, ບ, ມ, ວ","ກ, ງ, ຍ, ດ, ຝ, ບ, ມ, ວ","ກ, ງ, ຍ, ດ, ນ, ບ, ມ, ວ","ກ, ປ, ຍ, ດ, ນ, ບ, ມ, ວ"], answer:"ກ, ງ, ຍ, ດ, ນ, ບ, ມ, ວ"},
-{ question:"ຄໍາລາວເດີມຂຽນຕາມສຽງກາງທີ່ຖືກຕ້ອງແມ່ນຂໍ້ໃດ?", choices: ["ຫົວ, ໃນເຮືອນ, ບໍ່ໄດ້","ຫົວ, ໃບ້ໄມ້, ບໍ່ໄລ້","ເອື້ອຍ, ໃນເຮືອນ, ບໍ່ໄລ້","ຫົວ, ເບີໄມ້, ຄວາຍດ່ອນ"], answer:"ຫົວ, ໃນເຮືອນ, ບໍ່ໄດ້"},
-{ question:"ຂໍ້ໃດແມ່ນຕົວສະກົດຕາຍ?", choices: ["ກ, ດ, ບ","ກ, ນ, ວ","ກ, ດ, ງ","ກ, ດ, ມ"], answer:"ກ, ດ, ບ"},
-{ question:"ຄໍາວ່າ: (ໜັງສືພິມ, ວິທະຍຸ, ໂທລະພາບ, ຂ່າວອອນລາຍ) ແມ່ນບົດຫຍັງ?", choices: ["ບົດລາຍງານຂ່າວ","ບົດອະທິບາຍ","ບົດລາຍງານ","ບົດສົນທະນາ"], answer:"ບົດລາຍງານຂ່າວ"},
-{ question:"ເວລາຂຽນປະໂຫຍກຄໍາສັ່ງແມ່ນໃຊ້ເຄື່ອງໝາຍຫຍັງ?", choices: ["ໝາຍຈໍ້າຈຸດ","ໝາຍຈຸດ","ໝາຍສອງຈໍ້າ","ໝາຍທ້ວງ"], answer:"ໝາຍສອງຈໍ້າ"},
-{ question:"ຄໍາທີ່ໃຊ້ສະຫຼະສຽງສັ້ນ ແລະ ສະຫຼະສຽງຍາວທີ່ຂຽນຖືກຕ້ອງມີຄໍາໃດແດ່?", choices: ["ກາວີ, ກາຖິນ, ຈາລະຈອນ, ສັກດິນາ","ກະວີ, ກະຖິນ, ຈະລາຈອນ, ສັກດິນາ","ກະວີ, ກະຖິນ, ຈາລາຈອນ, ສັກດິນາ","ກະວີ, ສີລະປະ, ຈາລະຈອນ, ສັກດິນາ"], answer:"ກະວີ, ກະຖິນ, ຈະລາຈອນ, ສັກດິນາ"},
-{ question:"ປະໂຫຍກທີ່ມີຄໍາກາລະປັດຈຸບັນແມ່ນປະໂຫຍກຂໍ້ໃດ?", choices: ["ຂ້ອຍມາໂຮງຮຽນທຸກມື້","ພໍຮອດຄອຍຄໍ່າອາກາດເຢັນຫຼາຍ","ຂ້ອຍພວມຂຽນໜັງສື","ໝູ່ຂອງຂ້ອຍເປັນນັກຮຽນດີ"], answer:"ຂ້ອຍພວມຂຽນໜັງສື"},
-{ question:"ວະລີທີ່ມີຄໍານາມຢູ່ໜ້າ ຫຼື ຂຶ້ນຕົ້ນດ້ວຍຄໍານາມເອີ້ນວ່າຫຍັງ?", choices: ["ວະລີ","ຄໍານາມວະລີ","ຄໍານາມ","ຄໍາປະສົມ"], answer:"ຄໍານາມວະລີ"},
-{ question:"ວະລີທີ່ມີຄໍາກໍາມະຢູ່ໜ້າ ຫຼື ຂຶ້ນຕົ້ນດ້ວຍຄໍາກໍາມະເອີ້ນວ່າຫຍັງ?", choices: ["ກໍາມະວະລີ","ຄໍານາມວະລີ","ຄໍານາມ","ຄໍາປະສົມ"], answer:"ກໍາມະວະລີ"},
-{ question:"ຂໍ້ໃດແມ່ນຄໍານາມທັງໝົດ?", choices: ["ສໍ, ນົກ, ເຮືອນ, ຂ້ອຍ","ສໍ, ນົກ, ເຮືອນ, ງາມ","ສໍ, ນົກ, ເຮືອນ, ແມວ","ສໍ, ນົກ, ເຮືອນ, ເພິ່ນ"], answer:"ສໍ, ນົກ, ເຮືອນ, ແມວ"},
-{ question:"ຄໍາວ່າ: ງາມ, ຕຸ້ຍ, ຈ່ອຍ, ຂາວ ແມ່ນຄໍາຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາແທນນາມ","ຄໍາຄຸນນາມ","ຄໍາກໍາມະ"], answer:"ຄໍາຄຸນນາມ"},
-{ question:"ຄໍາທີ່ສະແດງເຖິງການເຄື່ອນໄຫວຂອງຄົນ, ສັດ ແລະ ວັດຖຸສິ່ງຂອງຕ່າງໆແມ່ນຄໍາຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາແທນນາມ","ຄໍາຄຸນນາມ","ຄໍາກໍາມະ"], answer:"ຄໍາກໍາມະ"},
-{ question:"ໂຄງຮ່າງພັນລະນາປະກອບມີພາກສ່ວນໃດແດ່?", choices: ["ເປີດຫົວເລື່ອງ, ສະຫຼຸບເລື່ອງ","ເປີດຫົວເລື່ອງ, ເນື້ອເລື່ອງ, ສະຫຼຸບເລື່ອງ","ເນື້ອເລື່ອງ, ສະຫຼຸບເລື່ອງ","ເປີດຫົວເລື່ອງ, ເນື້ອເລື່ອງ"], answer:"ເປີດຫົວເລື່ອງ, ເນື້ອເລື່ອງ, ສະຫຼຸບເລື່ອງ"},
-{ question:"ບົດກາບວັກໜຶ່ງມີຈັກຄໍາ?", choices: ["6 ຄໍາ","7 ຄໍາ","8 ຄໍາ","9 ຄໍາ"], answer:"7 ຄໍາ"},
-{ question:"ໃຫ້ສັງເກດປະໂຫຍກລຸ່ມນີ້ແມ່ນການສະແດງຄວາມຄິດເຫັນຫຍັງ? (ການອ່ານແມ່ນພາຫະວິເສດທີ່ພາເຈົ້າໄປ ທຸກແຫ່ງທຸກຫົນ)", choices: ["ແບບຄວາມຄິດເຫັນ","ແບບອະທິບາຍ","ແບບຊັກຊວນ","ແບບສົນທະນາ"], answer:"ແບບຊັກຊວນ"},
-{ question:"ການສະແດງຄວາມຄິດເຫັນແບບອະພິປາຍມີຈັກດ້ານ?", choices: ["2 ດ້ານ","3 ດ້ານ","4 ດ້ານ","5 ດ້ານ"], answer:"2 ດ້ານ"},
-{ question:"ບົດສົນທະນາມີລໍາດັບເຫດຜົນຄວາມຈິງ, ມີຂໍ້ຄິດເຫັນສ່ວນຕົວຂອງໃຜ?", choices: ["ຈາກໝູ່ເພື່ອນ","ຈາກພໍ່ແມ່","ຈາກຜູ້ຂຽນ","ຈາກເອື້ອຍອ້າຍ"], answer:"ຈາກຜູ້ຂຽນ"},
-{ question:"ບົດສະແດງຄວາມຄິດເຫັນແບບອະພິປາຍມັກຕົກລົງຮ່ວມກັນແກ້ໄຂຮ່ວມຕອນໃດ?", choices: ["ຕອນຕົ້ນ","ຕອນດໍາເນີນ","ຕອນກາງ","ຕອນທ້າຍ"], answer:"ຕອນທ້າຍ"},
-{ question:"ນິທານແມ່ນຫຍັງ?", choices: ["ຕື່ນເຕັ້ນ","ອະທິບາຍ","ສົນທະນາ","ຜູ້ຟັງຈື່ຈໍາ"], answer:"ຕື່ນເຕັ້ນ"},
-{ question:"ບົດພັນລະນາເລີ່ມຕົ້ນດ້ວຍຫຍັງ?", choices: ["ເປີດຫົວເລື່ອງ","ເນື້ອເລື່ອງ","ສະຫຼຸບເລື່ອງ","ຫົວຂໍ້ເລື່ອງ"], answer:"ຫົວຂໍ້ເລື່ອງ"},
-{ question:"ຄໍາຮ້ອງທີ່ນັກຮຽນມັກນໍາໃຊ້ເປັນປະຈໍາແມ່ນຄໍາຮ້ອງໃດແດ່?", choices: ["ຄໍາຮ້ອງຂໍເຂົ້າອົງການຈັດຕັ້ງໃດໜຶ່ງ, ຄໍາຮ້ອງຂໍເຂົ້າເຮັດວຽກ","ຄໍາຮ້ອງຂໍເຂົ້າອົງການຈັດຕັ້ງໃດໜຶ່ງ, ຄໍາຮ້ອງຂໍໄປທ່ຽວ","ຄໍາຮ້ອງຂໍເຂົ້າອົງການຈັດຕັ້ງໃດໜຶ່ງ, ຄໍາຮ້ອງຂໍເຂົ້າຮຽນ","ຄໍາຮ້ອງຂໍເຂົ້າອົງການຈັດຕັ້ງໃດໜຶ່ງ, ຄໍາຮ້ອງຂໍເຂົ້າຮ່ວມກອງປະຊຸມ"], answer:"ຄໍາຮ້ອງຂໍເຂົ້າອົງການຈັດຕັ້ງໃດໜຶ່ງ, ຄໍາຮ້ອງຂໍເຂົ້າຮຽນ"},
-{ question:"ການຂຽນຈົດໝາຍປະກອບດ້ວຍພາກທີ່ສໍາຄັນມີຫຍັງແດ່?", choices: ["ຕອນຕົ້ນຂອງຈົດໝາຍ, ຕອນກາງຂອງຈົດໝາຍ ແລະ  ຕອນທ້າຍຂອງຈົດໝາຍ","ຕອນຕົ້ນຂອງຈົດໝາຍ, ເນື້ອໃນຂອງຈົດໝາຍ ແລະ ຕອນທ້າຍຂອງຈົດໝາຍ","ຕອນຕົ້ນຂອງຈົດໝາຍ, ເນື້ອໃນຂອງຈົດໝາຍ ແລະ ຕອນສະຫຼຸບຂອງຈົດໝາຍ","ຕອນຕົ້ນຂອງຈົດໝາຍ, ຕອນກາງຂອງຈົດໝາຍ ແລະ ຕອນຈົບຂອງຈົດໝາຍ"], answer:"ຕອນຕົ້ນຂອງຈົດໝາຍ, ເນື້ອໃນຂອງຈົດໝາຍ ແລະ ຕອນທ້າຍຂອງຈົດໝາຍ"},
-{ question:"ການພັນລະນາ ສິ່ງທີ່ເກີດຂຶ້ນຊ່ວງໄລຍະໃດໜຶ່ງເຊັ່ນ: ຫ່າຝົນ, ລົມພາຍຸ, ຕາເວັນຂຶ້ນ, ຕາເວັນຕົກ, ລະດູແລ້ງ, ລະດູຝົນ ແລະ ອື່ນໆ ເອີ້ນວ່າການພັນລະນາຫຍັງ?", choices: ["ຊີວິດປະຈໍາວັນ","ທັດສະນີຍະພາບ","ປະກົດການທໍາມະຊາດ","ການດໍາລົງຊີວິດ"], answer:"ປະກົດການທໍາມະຊາດ"},
-{ question:"ການພັນລະນາມີຈັກປະເພດ?", choices: ["3 ປະເພດ","4 ປະເພດ","5 ປະເພດ","6 ປະເພດ"], answer:"4 ປະເພດ"},
-{ question:"ວັນ, ເດືອນ, ປີ ຕ້ອງຂຽນໃສ່ ພາກໃດຂອງບົດລາຍງານ?", choices: ["ພາກຕົ້ນ","ພາກເນື້ອໃນ","ພາກສຸດທ້າຍ","ພາກສະຫຼຸບ"], answer:"ພາກຕົ້ນ"},
-{ question:"ຄວາມນຶກຄິດ, ຄຸນປະໂຫຍດ, ແລະ ວິທີຮັກສາ ແມ່ນຢູ່ພາກສ່ວນໃດ?", choices: ["ເປີດຫົວເລື່ອງ","ເດີນເລື່ອງ","ສະຫຼຸບເລື່ອງ","ເນື້ອໃນເລື່ອງ"], answer:"ສະຫຼຸບເລື່ອງ"},
-{ question:"ສີ, ຮູບຮ່າງ, ລັກສະນະ, ຈຸດພິເສດແຕກຕ່າງ ແລະ ຄວາມສໍາຄັນຂອງວັດຖຸນັ້ນໆ ແມ່ນຢູ່ພາກສ່ວນໃດ?", choices: ["ເປີດຫົວເລື່ອງ","ເດີນເລື່ອງ","ສະຫຼຸບເລື່ອງ","ຫົວຂໍ້ເລື່ອງ"], answer:"ເດີນເລື່ອງ"},
-{ question:"ພາບທໍາມະຊາດ ແລະ ພາບທີ່ຄົນສ້າງຂຶ້ນ ແມ່ນການພັນລະນາຫຍັງ?", choices: ["ຊີວິດປະຈໍາວັນ","ປະກົດການທໍາມະຊາດ","ທັດສະນີຍະພາບ","ການດໍາລົງຊີວິດ"], answer:"ປະກົດການທໍາມະຊາດ"},
-{ question:"ການພັນລະນາພາບມີຈັກປະເພດ?", choices: ["2 ປະເພດ","3 ປະເພດ","4 ປະເພດ","5 ປະເພດ"], answer:"2 ປະເພດ"},
-{ question:"ການພັນລະນາຄົນໃຫ້ເອົາໃຈໃສ່ດ້ານໃດແດ່?", choices: ["ຮູບຮ່າງ, ນິໄສ ແລະ ການເຄື່ອນໄຫວ","ຮູບຮ່າງ, ນິໄສ ແລະ ຄຸນສົມບັດ","ຮູບຮ່າງ, ທ່າທີ ແລະ ການເຄື່ອນໄຫວ","ຮູບຮ່າງ, ທ່າທີ ແລະ ນິໄສ"], answer:"ຮູບຮ່າງ, ນິໄສ ແລະ ການເຄື່ອນໄຫວ"},
-{ question:"ຄຸນປະໂຫຍດຂອງປ່າໄມ້ຕໍ່ສິ່ງທີ່ມີຊີວິດ ແມ່ນຢູ່ພາກສ່ວນໃດ?", choices: ["ເປີດຫົວເລື່ອງ","ເດີນເລື່ອງ","ສະຫຼຸບເລື່ອງ","ເນື້ອໃນເລື່ອງ"], answer:"ສະຫຼຸບເລື່ອງ"},
-{ question:"ນັກຮຽນຢາກຂໍລາພັກຮຽນຕ້ອງຂຽນຄໍາຮ້ອງ ເພື່ອຂໍອະນຸຍາດຈາກໃຜ?", choices: ["ຄະນະຫ້ອງ","ຄູປະຈໍາຫ້ອງ","ຫົວໜ້າໜ່ວຍ","ຫົວໜ້າຫ້ອງ"], answer:"ຄູປະຈໍາຫ້ອງ"},
-{ question:"ສໍາລັບນັກຮຽນ ປ.5 ຄໍາຮ້ອງທີ່ຄວນຮູ້ ແລະ ມັກໄດ້ນໍາໃຊ້ເປັນປະຈໍາມີຄໍາຮ້ອງໃດແດ່?", choices: ["ຄໍາຮ້ອງຂໍລາພັກຮຽນ, ຄໍາຮ້ອງຂໍເຂົ້າໂຮງຮຽນ ແລະ  ຄໍາຮ້ອງສະເໜີເຂົ້າເປັນສະມາຊິກຂອງກອງເຍົາວະຊົນທັນວາ","ຄໍາຮ້ອງຂໍລາພັກຮຽນ, ຄໍາຮ້ອງຂໍເຂົ້າໂຮງຮຽນ ແລະ  ຄໍາຮ້ອງສະເໜີຄະນະຫ້ອງ","ຄໍາຮ້ອງຂໍລາພັກຮຽນ, ຄໍາຮ້ອງຂໍເຂົ້າຫໍສະໝຸດ ແລະ  ຄໍາຮ້ອງສະເໜີເຂົ້າເປັນສະມາຊິກຂອງກອງເຍົາວະຊົນທັນວາ","ຄໍາຮ້ອງຂໍລາພັກຮຽນ, ຄໍາຮ້ອງຂໍສອບເສັງຈົບຊັ້ນ ແລະ ຄໍາຮ້ອງຂໍລາອອກ"], answer:"ຄໍາຮ້ອງຂໍລາພັກຮຽນ, ຄໍາຮ້ອງຂໍເຂົ້າໂຮງຮຽນ ແລະ  ຄໍາຮ້ອງສະເໜີເຂົ້າເປັນສະມາຊິກຂອງກອງເຍົາວະຊົນທັນວາ"},
-{ question:"ການພັນລະນາ (ການອອກແຮງງານລວມ) ແມ່ນການພັນລະນາຫຍັງ?", choices: ["ທັດສະນີຍະພາບ","ປະກົດການທໍາມະຊາດ","ຊີວິດປະຈໍາວັນ","ພາບທໍາມະຊາດ"], answer:"ຊີວິດປະຈໍາວັນ"},
-{ question:"ປະໂຫຍກໃນວົງເລັບລຸ່ມນີ້ ແມ່ນຢູ່ຂັ້ນຕອນໃດ? ຂອງໂຄງຮ່າງບົດພັນລະນາສັດ (ຊື້ຢູ່ໃສ? ເວລາໃດ? ໃຜຊື້ໃຫ້?)", choices: ["ເປີດເລື່ອງ","ເດີນເລື່ອງ","ສະຫຼຸບເລື່ອງ","ຫົວຂໍ້"], answer:"ເປີດເລື່ອງ"},
-{ question:"ການພັນລະນາທັດສະນີຍະພາບທີ່ຄົນສ້າງຂຶ້ນ?", choices: ["ແມ່ນໍ້າ, ດອກໄມ້","ແມ່ນໍ້າ, ໂຮງຮຽນ","ແມ່ນໍ້າ, ຕະຫຼາດ","ໂຮງໝໍ, ຕະຫຼາດ"], answer:"ໂຮງໝໍ, ຕະຫຼາດ"},
-{ question:"ການພັນລະນາທັດສະນີຍະພາບທໍາມະຊາດ?", choices: ["ແມ່ນໍ້າ, ພູຜາ","ແມ່ນໍ້າ, ໂຮງຮຽນ","ແມ່ນໍ້າ, ຕະຫຼາດ","ແມ່ນໍ້າ, ຮ້ານຄ້າ"], answer:"ແມ່ນໍ້າ, ພູຜາ"},
-{ question:"ການພັນລະນາປາກົດທໍາມະຊາດສິ່ງທີ່ເກີດຂຶ້ນຊ່ວງໄລຍະໃດໜຶ່ງມີຫຍັງແດ່?", choices: ["ຫ່າຝົນ, ການອອກແຮງງານ","ຕາເວັນຂຶ້ນ, ຮ້ານຄ້າ","ຕາເວັນຕົກ, ຕະຫຼາດ","ຫ່າຝົນ, ລົມພາຍຸ"], answer:"ຫ່າຝົນ, ລົມພາຍຸ"},
-{ question:"ການພັນລະນາຄົນຕ້ອງເອົາໃຈໃສ່ຈັກດ້ານ?", choices: ["2 ດ້ານ","3 ດ້ານ","4 ດ້ານ","5 ດ້ານ"], answer:"4 ດ້ານ"},
-{ question:"ໂຄງຮ່າງການພັນລະນາການເຄື່ອນໄຫວຂອງຄົນ, ໃນຂັ້ນຕອນສະຫຼຸບ ເວົ້າກ່ຽວກັບຫຍັງ?", choices: ["ບົດຮຽນທີ່ໄດ້ຈາກຄົນຜູ້ນັ້ນ","ຄວາມຮູ້ສຶກຂອງຜູ້ຂຽນ ຕໍ່ກັບຄົນຜູ້ທີ່ຖືກພັນລະນາ","ເວົ້າຄືນເນື້ອໃນສໍາຄັນຂອງເລື່ອງທີ່ແຕ່ງ","ການນຸ່ງຖື ມັກນຸ່ງເຄື່ອງແນວໃດ ແລະ ສີຫຍັງ?"], answer:"ຄວາມຮູ້ສຶກຂອງຜູ້ຂຽນ ຕໍ່ກັບຄົນຜູ້ທີ່ຖືກພັນລະນາ"},
-{ question:"ການພັນລະນາຄົນຕ້ອງເອົາໃສ່ດ້ານໃດແດ່?", choices: ["ຮູບຮ່າງ, ນິໄສ, ການນຸ່ງຖື","ຮູບຮ່າງ, ນິໄສ, ຄຸນສົມບັດ","ຮູບຮ່າງ, ນິໄສ, ການເຄື່ອນໄຫວ","ຮູບຮ່າງ, ນິໄສ, ການເວົ້າຈາ"], answer:"ຮູບຮ່າງ, ນິໄສ, ການເຄື່ອນໄຫວ"},
-{ question:"ໂຄງຮ່າງພັນລະນາວັດຖຸສິ່ງຂອງປະກອບມີພາກສ່ວນໃດແດ່?", choices: ["ເປີດຫົວເລື່ອງ, ສະຫຼຸບເລື່ອງ","ເປີດຫົວເລື່ອງ, ເດີນເລື່ອງ, ສະຫຼຸບເລື່ອງ","ເປີດຫົວເລື່ອງ, ເນື້ອເລື່ອງ","ເປີດຫົວເລື່ອງ, ເນື້ອໃນ"], answer:"ເປີດຫົວເລື່ອງ, ເດີນເລື່ອງ, ສະຫຼຸບເລື່ອງ"},
-{ question:"ໃນໂຄງຮ່າງບົດພັນລະນາສັດ ປະໂຫຍດ ແລະ ໂທດທີ່ມີຕໍ່ຄົນເຮົາ ແມ່ນຢູ່ຂັ້ນຕອນໃດ?", choices: ["ເປີດຫົວເລື່ອງ","ເດີນເລື່ອງ","ເນື້ອເລື່ອງ","ສະຫຼຸບເລື່ອງ"], answer:"ເນື້ອເລື່ອງ"},
-{ question:"ການພັນລະນາ ທັດສະນີຍະພາບ ປະກອບມີຫຍັງແດ່?", choices: ["ພາບທີ່ຄົນສ້າງຂຶ້ນ ແລະ ພາບຊີວິດປະຈໍາວັນ","ພາບການເຄື່ອນໄຫວ ແລະ ພາບທີ່ຄົນສ້າງຂຶ້ນ","ພາບທໍາມະຊາດ ແລະ ພາບທີ່ຄົນສ້າງຂຶ້ນ","ພາບທໍາມະຊາດ ແລະ ພາບປະກົດການ"], answer:"ພາບທໍາມະຊາດ ແລະ ພາບທີ່ຄົນສ້າງຂຶ້ນ"},
-{ question:"ໂຄງຮ່າງບົດພັນລະນາທັດສະນີຍະພາບ ໃນຂັ້ນສະຫຼຸບເລື່ອງເວົ້າເຖິງຫຍັງ?", choices: ["ຊັບພະຍາກອນປ່າໄມ້ ແລະ ຮັກສາປ່າໃຫ້ຄົງຢູ່ຕະຫຼອດໄປ","ການຂະຫຍາຍ ແລະ ຮັກສາປ່າໃຫ້ຄົງຢູ່ຕະຫຼອດໄປ","ຄວາມອຸດົມສົມບູນຂອງປ່າ ແລະ ຮັກສາປ່າໃຫ້ຄົງຢູ່ຕະຫຼອດໄປ","ການບົວລະບັດ ແລະ ຮັກສາປ່າໃຫ້ຄົງຢູ່ຕະຫຼອດໄປ"], answer:"ຊັບພະຍາກອນປ່າໄມ້ ແລະ ຮັກສາປ່າໃຫ້ຄົງຢູ່ຕະຫຼອດໄປ"},
-{ question:"ປະເພດຂອງບົດພັນລະນາ ປະກອບມີຫຍັງແດ່?", choices: ["ບົດພັນລະນາວັດຖຸສິ່ງຂອງ, ບົດພັນລະນາສັດ, ບົດພັນລະນາຄົນ, ບົດພັນລະນາພາບ","ບົດພັນລະນາວັດຖຸສິ່ງຂອງ, ບົດພັນລະນາສັດ, ພາບທໍາມະຊາດ, ບົດພັນລະນາພາບ","ບົດພັນລະນາວັດຖຸສິ່ງຂອງ, ພາບທີ່ຄົນສ້າງຂຶ້ນ, ບົດພັນລະນາຄົນ, ບົດພັນລະນາພາບ","ບົດພັນລະນາວັດຖຸສິ່ງຂອງ, ບົດພັນລະນາສັດ, ບົດພັນລະນາຄົນ, ພາບການກ່ຽວເຂົ້າໃນຕອນໜຶ່"], answer:"ບົດພັນລະນາວັດຖຸສິ່ງຂອງ, ບົດພັນລະນາສັດ, ບົດພັນລະນາຄົນ, ບົດພັນລະນາພາບ"},
-{ question:"ໂຄງຮ່າງການຂຽນຈົດໝາຍ, ຕອນຕົ້ນຂອງຈົດໝາຍເວົ້າເຖິງຫຍັງ?", choices: ["ທີ່ຢູ່, ວັນທີ ເດືອນ ປີ ຂອງຜູ້ຂຽນ","ສາເຫດຂອງການຂຽນຈົດໝາຍ","ສະແດງຄວາມຜູກພັນລະຫວ່າງກັນ ແລະ ກັນ","ຖາມຂ່າວຄາວຜູ້ຮັບຈົດໝາຍ"], answer:"ທີ່ຢູ່, ວັນທີ ເດືອນ ປີ ຂອງຜູ້ຂຽນ"},
-{ question:"ຄໍາທີ່ໃຊ້ບອກຊື່ຂອງຄົນ, ສັດ ແລະ ວັດຖຸສິ່ງຂອງ ແມ່ນຄໍາຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາແທນນາມ","ຄໍາກໍາມະ","ຄໍາຄຸນນາມ"], answer:"ຄໍານາມ"},
-{ question:"ຂໍ້ໃດແມ່ນຄໍາແທນນາມທັງໝົດ?", choices: ["ຂ້ອຍ, ເພິ່ນ, ໄປ","ຂ້ອຍ, ເພິ່ນ, ນົກ","ຂ້ອຍ, ເພິ່ນ, ລາວ","ຂ້ອຍ, ເພິ່ນ, ປຶ້ມ"], answer:"ຂ້ອຍ, ເພິ່ນ, ລາວ"},
-{ question:"ພະຍັນຊະນະສຽງສູງ ໃນພາສາລາວ ມີທັງໝົດຈັກຕົວ?", choices: ["5 ຕົວ","6 ຕົວ","7 ຕົວ","8 ຕົວ"], answer:"6 ຕົວ"},
-{ question:"ພະຍັນຊະນະ (ກ, ຈ, ດ, ຕ, ບ, ປ, ຢ, ອ) ແມ່ນພະຍັນຊະນະສຽງຫຍັງ?", choices: ["ສຽງສັ້ນ","ສຽງຕໍ່າ","ສຽງກາງ","ສຽງສູງ"], answer:"ສຽງກາງ"},
-{ question:"ຄໍາວ່າ (ຟ້ອນ, ຮ້ອງເພງ, ຂຽນ, ອ່ານ) ແມ່ນຄໍາຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາແທນນາມ","ຄໍາກໍາມະ","ຄໍາຄຸນນາມ"], answer:"ຄໍາກໍາມະ"},
-{ question:"ເຄື່ອງໝາຍທີ່ໃຊ້ຂຽນຢູ່ທ້າຍຄໍາ ຫຼື ຂໍ້ຄວາມເພື່ອໝາຍບອກເຖິງຄວາມຕື່ນເຕັ້ນ ແມ່ນເຄື່ອງໝາຍຫຍັງ?", choices: ["( ; )","(!)","(&)","(:)"], answer:"(!)"},
-{ question:"ຄໍາທີ່ຕື່ມໃສ່ທາງໜ້າຂອງວັກໃນກາບກອນເອີ້ນວ່າຫຍັງ?", choices: ["ຄໍານໍາໜ້າ","ຄໍາຂຶ້ນຕົ້ນ","ຄໍາສ້ອຍ","ຄໍາບຸບພະບົດ"], answer:"ຄໍາບຸບພະບົດ"},
-{ question:"ປະໂຫຍກໃດແມ່ນປະໂຫຍກທີ່ມີຄໍາບອກເວລາ?", choices: ["ພວກຂ້ອຍເປັນນັກຮຽນຫ້ອງ ປ.5","ພວກຂ້ອຍພາກັນອະນາໄມຫ້ອງຮຽນ","ພວກຂ້ອຍມີຄວາມສາມັກຄີຊ່ວຍເຫຼືອເຊິ່ງກັນ ແລະ ກັນ","ມື້ນີ້ພວກຂ້ອຍປູກດອກໄມ້ປະດັບ"], answer:"ມື້ນີ້ພວກຂ້ອຍປູກດອກໄມ້ປະດັບ"},
-{ question:"ປະໂຫຍກທີ່ມີຄໍາກາລະປັດຈຸບັນແມ່ນມີປະໂຫຍກໃນຂໍ້ໃດ?", choices: ["ຂ້ອຍມາໂຮງຮຽນທຸກມື້","ພໍຮອດຄ້ອຍຄໍ່າອາກາດເຢັນຫຼາຍ","ຂ້ອຍພວມຂຽນໜັງສື","ໝູ່ຂອງຂ້ອຍເປັນນັກຮຽນດີ"], answer:"ຂ້ອຍພວມຂຽນໜັງສື"},
-{ question:"ພະຍັນຊະນະສຽງກາງໃນພາສາລາວມີທັງໝົດຈັກຕົວ?", choices: ["5 ຕົວ","6 ຕົວ","7 ຕົວ","8 ຕົວ"], answer:"8 ຕົວ"},
-{ question:"ພະຍັນຊະນະປະສົມໃນພາສາລາວມີຕົວໃດແດ່?", choices: ["ຫງ, ຫຍ, ໜ, ໝ, ຫຼ, ຣ","ຫງ, ຫຍ, ໜ, ໝ, ຫຼ, ຽ","ຫງ, ຫຍ, ໜ, ໝ, ຫຼ, ຫວ","ຫງ, ຫຍ, ໜ, ໝ, ຫຼ, ລ"], answer:"ຫງ, ຫຍ, ໜ, ໝ, ຫຼ, ຫວ"},
-{ question:"ຂໍ້ໃດແມ່ນຄໍານາມທັງໝົດ?", choices: ["ປຶ້ມ, ໂຕະ, ໄກ່, ເຈົ້າ","ປຶ້ມ, ຂ້ອຍ, ໂຕະ, ໄກ່","ປຶ້ມ, ໂຕະ, ໄກ່, ລາວ","ປຶ້ມ, ໂຕະ, ໄກ່, ນາງແພງ"], answer:"ປຶ້ມ, ໂຕະ, ໄກ່, ນາງແພງ"},
-{ question:"ປະໂຫຍກໃດເປັນປະໂຫຍກທີ່ມີຄໍາບອກເວລາ?", choices: ["ຂ້ອຍເຮັດວຽກຊ່ວຍພໍ່ແມ່","ມື້ວານນີ້ຂ້ອຍໄປຕະຫຼາດນໍາແມ່","ເຮົາຕ້ອງໝັ່ນລ້າງມືໃສ່ສະບູ","ທຸກຄົນຊ່ວຍກັນເຮັດອະນາໄມ"], answer:"ມື້ວານນີ້ຂ້ອຍໄປຕະຫຼາດນໍາແມ່"},
-{ question:"ພະຍາງ ຫຼື ຄໍາເວົ້າໜຶ່ງໃນກາບກອນເອີ້ນວ່າຫຍັງ?", choices: ["ຄໍາ","ຕອນ","ວັກ","ເຟື້ອງ"], answer:"ຄໍາ"},
-{ question:"ຄໍາທີ່ບອກລັກສະນະຂອງຄໍານາມ, ຄໍາແທນນາມ, ຄໍາກໍາມະ ແລະ ຄໍາຄຸນນາມດ້ວຍກັນແມ່ນຫຍັງ?", choices: ["ຄໍານາມ","ຄໍາແທນນາມ","ຄໍາກໍາມະ","ຄໍາຄຸນນາມ"], answer:"ຄໍາຄຸນນາມ"},
-{ question:"ຄວາມໝາຍຂອງການອະພິປາຍແມ່ນຂໍ້ໃດ?", choices: ["ການຄັດຄ້ານຕໍ່ສິ່ງທີ່ບໍ່ດີ","ການສະແດງບົດບາດສົມມຸດ","ການເວົ້າກ່ຽວກັບສິ່ງທີ່ດີຂອງສິ່ງໃດໜຶ່ງ","ການສະແດງຄວາມຄິດເຫັນ 2 ດ້ານ, ເຫດ ແລະ ຜົນ"], answer:"ການສະແດງຄວາມຄິດເຫັນ 2 ດ້ານ, ເຫດ ແລະ ຜົນ"},
-{ question:"ຂໍ້ໃດບົ່ງບອກເຖິງການຂຽນຈົດໝາຍ?", choices: ["ຂຽນຫາຄົນທີ່ບໍ່ຮູ້ຈັກ","ຂຽນສິ່ງທີ່ເຮົາເວົ້າໃຫ້ຄົນຮູ້","ຂຽນບອກສິ່ງໃດສິ່ງໜຶ່ງໃຫ້ອ່ານ","ຂຽນເພື່ອສົ່ງຂ່າວຜູ້ລຶ້ງເຄີຍ ແລະ ຮັກແພງ"], answer:"ຂຽນເພື່ອສົ່ງຂ່າວຜູ້ລຶ້ງເຄີຍ ແລະ ຮັກແພງ"},
-{ question:"ຂໍ້ໃດແມ່ນສະຫຼະປ່ຽນຮູບເມື່ອປະສົມຕົວສະກົດ ງ?", choices: ["ສ + xະ + ງ ປ່ຽນເປັນ ສ + xະ + ງ = ສະງ","ສ + xະ + ງ ປ່ຽນເປັນ ສ + xັ + ງ = ສັງ","ສ + xະ + ງ ປ່ຽນເປັນ ສ + xະ + ງ = ສງະ","ສ + xະ + ງ ປ່ຽນເປັນ ສ + xົ + ງ = ສົງ"], answer:"ສ + xະ + ງ ປ່ຽນເປັນ ສ + xັ + ງ = ສັງ"},
-{ question:"ໃນບົດພັນລະນາເວົ້າເຖິງກະຕ່າຍຕົວໜຶ່ງ, ບົດນີ້ແມ່ນບົດປະເພດໃດ?", choices: ["ພັນລະນະຄົນ","ພັນລະນາວັດຖຸ","ພັນລະນາສັດ","ພັນລະນາພາບ"], answer:"ພັນລະນາສັດ"},
+        { question:"ຄວາມໝາຍຂອງການອະພິປາຍແມ່ນຂໍ້ໃດ?", choices: ["ການຄັດຄ້ານຕໍ່ສິ່ງທີ່ບໍ່ດີ","ການສະແດງບົດບາດສົມມຸດ","ການເວົ້າກ່ຽວກັບສິ່ງທີ່ດີຂອງສິ່ງໃດໜຶ່ງ","ການສະແດງຄວາມຄິດເຫັນ 2 ດ້ານ, ເຫດ ແລະ ຜົນ"], answer:"ການສະແດງຄວາມຄິດເຫັນ 2 ດ້ານ, ເຫດ ແລະ ຜົນ"},
       ],
       math: [
-{ question:"ຂໍ້ໃດລຸ່ມນີ້ ບໍ່ຖືກຕ້ອງ?", choices: ["\\(29 + 92 = (2 + 9) × (9 + 2)\\)","\\(37 + 74 = (4 + 7) × (7 + 4)\\)","\\(36 + 63 = (3 + 6) × (6 + 3) \\)","\\(56 + 65 = (5 + 6) × (6 + 5) \\)"], answer:"\\(37 + 74 = (4 + 7) × (7 + 4)\\)"},
-{ question:"ຂໍ້ໃດມີໄລຍະເວລາໃກ້ຄຽງກັບ \\(1\\) ວັນ ຫຼາຍທີ່ສູດ?", choices: ["\\(0,9\\) ວັນ","\\(1,2\\) ວັນ","\\(23\\) ຊົ່ວໂມງ","\\(1410\\) ນາທີ"], answer:"\\(1410\\) ນາທີ"},
-{ question:"ຜົນການຄິດໄລ່ \\(3 × 11 × 61 + 3 + 11 + 61\\) ກົງກັບຄໍາຕອບຂໍ້ໃດ?", choices: ["\\(2013\\)","\\(2088\\)","\\(2113\\)","\\(4026\\)"], answer:"\\(2088\\)"},
-{ question:"ສາມຈໍານວນໃດທີ່ມີຜົນຄູນເທົ່າກັບ \\(2024\\)?", choices: ["\\(8; 11; 23\\)","\\(8; 19; 53\\)","\\(8; 13; 59\\)","\\(8, 23; 29\\)"], answer:"\\(8; 11; 23\\)"},
-{ question:"ຜົນທີ່ຫານ \\(a\\) ໃຫ້ \\(b\\) ຂອງອັດຕາສ່ວນທີ່ສະແດງດ້ວຍ \\(a : b\\) ເອີ້ນວ່າຫຍັງ?", choices: ["ການຄັດຈ້ອນອັດຕາສ່ວນ","ອັດຕາສ່ວນເດີມ","ຄ່າຂອງອັດຕາສ່ວນ","ສັດສ່ວນ"], answer:"ຄ່າຂອງອັດຕາສ່ວນ"},
-{ question:"ຖ້າຢາກຮູ້ປະລິມານທຽບຖານແມ່ນເຮັດແນວໃດ?", choices: ["ປະລິມານເປັນຖານ × ອັດຕາ (ເທື່ອ)","ປະລິມານທຽບຖານ × ອັດຕາ (ເທື່ອ)","ປະລິມານເປັນຖານ \\(÷\\) ອັດຕາ (ເທື່ອ)","ປະລິມານທຽບຖານ \\(÷\\) ປະລິມານເປັນຖານ"], answer:"ປະລິມານເປັນຖານ × ອັດຕາ (ເທື່ອ)"},
-{ question:"ຜົນຫານຫຼາຍກວ່າ \\(14\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(14 ÷ 1,15\\)","\\(14 ÷ 1,05\\)","\\(14 ÷ 1,51\\)","\\(14 ÷ 0,51\\)"], answer:"\\(14 ÷ 0,51\\)"},
-{ question:"ຈໍານວນທີ່ຫານຂາດໃຫ້ \\(3; 6\\) ແລະ \\(5\\) ພ້ອມກັນແມ່ນຈໍານວນໃນຂໍ້ໃດ?", choices: ["\\(48 402\\)","\\(18 036\\)","\\(36 030\\)","\\(26 021\\)"], answer:"\\(36 030\\)"},
-{"question":"ຈໍານວນທົດສະນິຍົມ \\(0,18\\) ກົງກັບເລກສ່ວນໃນຂໍ້ໃດ?","choices": ["\\(\\frac{18}{10}\\)","\\(\\frac{18}{100}\\)","\\(\\frac{18}{1000}\\)","\\(\\frac{18}{10000}\\)"],"answer":"\\(\\frac{18}{100}\\)"},
-{ question:"ນໍ້າໜັກຂອງຄໍາ \\(8\\) ສະຫຼຶງເທົ່າກັບຈັກບາດ?", choices: ["\\(1\\) ບາດ","\\(2\\) ບາດ","\\(3\\) ບາດ","\\(4\\) ບາດ"], answer:"\\(2\\) ບາດ"},
-{ question:"ຈໍານວນໃດທີ່ຫານຂາດໃຫ້ \\(3; 5\\) ແລະ \\(9\\) ພ້ອມກັນ?", choices: ["\\(1170\\)","\\(2170\\)","\\(3170\\)","\\(5170\\)"], answer:"\\(1170\\)"},
-{ question:"ຈໍານວນໃດທີ່ຫານຂາດໃຫ້ \\(3; 5\\) ແລະ \\(9\\) ພ້ອມກັນ?", choices: ["\\(13069\\)","\\(13050\\)","\\(13170\\)","\\(12050\\)"], answer:"\\(13050\\)"},
-{ question:"ສູດຄິດໄລ່ລວງຮອບຂອງຮູບຈະຕຸລັດແມ່ນຂໍ້ໃດ?", choices: ["\\(C + C\\)","\\(C × C\\)","\\(C × 4\\)","\\(C + 4\\)"], answer:"\\(C × 4\\)"},
-{ question:"ຈໍານວນໃນຂໍ້ໃດແມ່ນຈໍານວນມູນ?", choices: ["\\(1, 3, 5, 11, 12, 17, 19\\)","\\(1, 3, 5, 11, 16, 17, 19\\)","\\(1, 3, 5, 11, 14, 17, 19\\)","\\(1, 3, 5, 11, 13, 17, 19\\)"], answer:"\\(1, 3, 5, 11, 13, 17, 19\\)"},
-{ question:"ຮູບສີ່ແຈສາກມີຈັກແກນເຄິ່ງຄື?", choices: ["ມີ \\(2\\) ແກນເຄິ່ງຄື","ມີ \\(4\\) ແກນເຄິ່ງຄື","ມີ \\(6\\) ແກນເຄິ່ງຄື","ມີ \\(8\\) ແກນເຄິ່ງຄື"], answer:"ມີ \\(2\\) ແກນເຄິ່ງຄື"},
-{ question:"ສູດຄິດໄລ່ບໍລິມາດຂອງຮູບກ້ອນສາກແມ່ນຂໍ້ໃດ?", choices: ["ລວງກວ້າງ × ລວງສູງ","ລວງກວ້າງ × ລວງຍາວ","ຂ້າງ × ຂ້າງ × ຂ້າງ","ຂ້າງ × ຂ້າງ"], answer:"ຂ້າງ × ຂ້າງ × ຂ້າງ"},
-{ question:"ຈໍານວນທີ່ເປັນ \\(10\\) ເທື່ອຂອງ \\(21,3\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(213\\)","\\(2130\\)","\\(21300\\)","\\(213000\\)"], answer:"\\(213\\)"},
-{"question":"ເລກສ່ວນ \\(\\frac{8}{15}\\) ແມ່ນຕົວເລກໃດແມ່ນຈໍານວນພູດ?","choices": ["\\(8\\)","\\(1\\)","\\(5\\)","\\(15\\)"],"answer":"\\(8\\)"},
-{"question":"ເລກສ່ວນໃນຂໍ້ໃດທີ່ມີຄ່າເທົ່າກັບພູດ?","choices": ["\\(\\frac{5}{2}\\)","\\(\\frac{9}{3}\\)","\\(\\frac{8}{6}\\)","\\(\\frac{6}{4}\\)"],"answer":"\\(\\frac{9}{3}\\)"},
- {"question":"ນໍ້າ \\(2000L\\) ເທົ່າຈັກ \\(m^3\\)?","choices": ["\\(0,2\\) \\(m^3\\)","\\(0,02\\) \\(m^3\\)","\\(2\\) \\(m^3\\)","\\(20\\) \\(m^3\\)"],"answer":"\\(2\\) \\(m^3\\)"},
-{ question:"ສູດຄິດໄລ່ເວລາແມ່ນຂໍ້ໃດ?", choices: ["ໄລຍະທາງ \\(÷\\) ຄວາມໄວ","ໄລຍະທາງ × ຄວາມໄວ","ໄລຍະເວລາ \\(÷\\) ໄລຍະທາງ","ໄລຍະທາງ × ໄລຍະເວລາ"], answer:"ໄລຍະທາງ \\(÷\\) ຄວາມໄວ"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ເນື້ອທີ່ຮູບສີ່ແຈຂ້າງຂະໜານ?", choices: ["ຄວາມຍາວ × ລວງສູງ","ຄວາມກວ້າງ × ລວງສູງ","ພື້ນ × ລວງສູງ","ພື້ນ \\(÷\\) ລວງສູງ"], answer:"ພື້ນ × ລວງສູງ"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ເນື້ອທີ່ຮູບສາມແຈ?", choices: ["ພື້ນ × ລວງສູງ × \\(2\\)","ພື້ນ × ລວງສູງ \\(÷\\) \\(2\\)","ພື້ນ \\(÷\\) ລວງສູງ × \\(2\\)","ພື້ນ \\(÷\\) ລວງສູງ \\(÷\\) \\(2\\)"], answer:"ພື້ນ × ລວງສູງ \\(÷\\) \\(2\\)"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ເນື້ອທີ່ຂອງຮູບຄາງໝູ?", choices: ["(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ","(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສຸງ × \\(2\\)","(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ \\(÷\\) \\(2\\)","(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ + \\(2\\)"], answer:"(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ \\(÷\\) \\(2\\)"},
-{"question":"ຂໍ້ໃດແມ່ນສູດເນື້ອທີ່ຂອງວົງມົນ?","choices": ["ລັດສະໝີ × ລັດສະໝີ × \\(\\pi\\)","ລັດສະໝີ × ລັດສະໝີ \\(÷\\) \\(\\pi\\)","ລັດສະໝີ × ລັດສະໝີ + \\(\\pi\\)","ລັດສະໝີ × ລັດສະໝີ - \\(\\pi\\)"],"answer":"ລັດສະໝີ × ລັດສະໝີ × \\(\\pi\\)"},
-{ question:"ບໍລິມາດຂອງຮູບກັບສາກແມ່ນຂໍ້ໃດ?", choices: ["ລວງກວ້າງ × ລວງຍາວ × ລວງສູງ","ລວງກວ້າງ × ລວງຍາວ + ລວງສູງ","ລວງກວ້າງ × ລວງຍາວ - ລວງສູງ","ລວງກວ້າງ × ລວງຍາວ \\(÷\\) ລວງສູງ"], answer:"ລວງກວ້າງ × ລວງຍາວ × ລວງສູງ"},
-{ question:"ບໍລິມາດຂອງຮູບກ້ອນສາກແມ່ນຂໍ້ໃດ?", choices: ["ຂ້າງ × ຂ້າງ + ຂ້າງ","ຂ້າງ × ຂ້າງ × ຂ້າງ","ຂ້າງ × ຂ້າງ - ຂ້າງ","ຂ້າງ × ຂ້າງ \\(÷\\) ຂ້າງ"], answer:"ຂ້າງ × ຂ້າງ × ຂ້າງ"},
-{ question:"ຂໍ້ໃດແມ່ນການຊອກອັດຕາເທື່ອ?", choices: ["ປະລິມານທຽບຖານ \\(÷\\) ປະລິມານເປັນຖານ","ປະລິມານທຽບຖານ × ປະລິມານເປັນຖານ","ປະລິມານທຽບຖານ + ປະລິມານເປັນຖານ","ປະລິມານທຽບຖານ - ປະລິມານເປັນຖານ"], answer:"ປະລິມານທຽບຖານ \\(÷\\) ປະລິມານເປັນຖານ"},
-{ question:"ຂໍ້ໃດແມ່ນການຊອກຄ່າສະເລ່ຍ?", choices: ["ຜົນລວມທັງໝົດ + ຫານຈໍານວນ","ຜົນລວມທັງໝົດ \\(÷\\) ຫານຈໍານວນ","ຜົນລວມທັງໝົດ - ຫານຈໍານວນ","ຜົນລວມທັງໝົດ × ຫານຈໍານວນ"], answer:"ຜົນລວມທັງໝົດ \\(÷\\) ຫານຈໍານວນ"},
-{ question:"ຂໍ້ໃດແມ່ນການຊອກຫາຄວາມໄວ?", choices: ["ໄລຍະທາງ \\(÷\\) ເວລາ","ໄລຍະທາງ × ເວລາ","ໄລຍະທາງ - ເວລາ","ໄລຍະທາງ + ເວລາ"], answer:"ໄລຍະທາງ \\(÷\\) ເວລາ"},
-{ question:"ຂໍ້ໃດແມ່ນການຊອກໄລຍະທາງ?", choices: ["ຄວາມໄວ \\(÷\\) ເວລາ","ຄວາມໄວ × ເວລາ","ຄວາມໄວ - ເວລາ","ຄວາມໄວ + ເວລາ"], answer:"ຄວາມໄວ × ເວລາ"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ຊອກເນື້ອທີ່ຂອງຮູບດອກຈັນ?", choices: ["ເສັ້ນເນັ່ງຈອມ × ເສັ້ນເນັ່ງຈອມ × \\(2\\)","ເສັ້ນເນັ່ງຈອມ × ເສັ້ນເນັ່ງຈອມ \\(÷\\) \\(2\\)","ເສັ້ນເນັ່ງຈອມ × ເສັ້ນເນັ່ງຈອມ + \\(2\\)","ເສັ້ນເນັ່ງຈອມ × ເສັ້ນເນັ່ງຈອມ - \\(2\\)"], answer:"ເສັ້ນເນັ່ງຈອມ × ເສັ້ນເນັ່ງຈອມ \\(÷\\) \\(2\\)"},
-{"question":"ຂໍ້ໃດແມ່ນສູດຊອກລວງຮອບຂອງຮູບວົງມົນ?","choices": ["ເສັ້ນຜ່ານກາງ × \\(\\pi\\)","ເສັ້ນຜ່ານກາງ \\(÷\\) \\(\\pi\\)","ເສັ້ນຜ່ານກາງ + \\(\\pi\\)","ເສັ້ນຜ່ານກາງ - \\(\\pi\\)"],"answer":"ເສັ້ນຜ່ານກາງ × \\(\\pi\\)"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຊອກປະລິມານທຽບຖານ?", choices: ["ປະລິມານເປັນຖານ \\(÷\\) ອັດຕາເທື່ອ","ປະລິມານເປັນຖານ × ອັດຕາເທື່ອ","ປະລິມານເປັນຖານ - ອັດຕາເທື່ອ","ປະລິມານເປັນຖານ + ອັດຕາເທື່ອ"], answer:"ປະລິມານເປັນຖານ × ອັດຕາເທື່ອ"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ປະລິມານເປັນຖານ?", choices: ["ປະລິມານທຽບຖານ \\(÷\\) ອັດຕາເທື່ອ","ປະລິມານທຽບຖານ × ອັດຕາເທື່ອ","ປະລິມານທຽບຖານ - ອັດຕາເທື່ອ","ປະລິມານທຽບຖານ + ອັດຕາເທື່ອ"], answer:"ປະລິມານທຽບຖານ \\(÷\\) ອັດຕາເທື່ອ"},
-{ question:"ຈໍານວນທີ່ຫຼາຍກວ່າ \\(75,242\\) ແມ່ນຈໍານວນໃດ?", choices: ["\\(75,166\\)","\\(75,238\\)","\\(75,197\\)","\\(75,25\\)"], answer:"\\(75,25\\)"},
-{ question:"ຜົນບວກຂອງ \\(32,00 + 9,68\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(40,68\\)","\\(41,68\\)","\\(4,168\\)","\\(416,8\\)"], answer:"\\(41,68\\)"},
-{ question:"ຜົນຄູນຂອງ \\(7,2 × 3,6\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(2592\\)","\\(2,592\\)","\\(25,92\\)","\\(259,2\\)"], answer:"\\(25,92\\)"},
-{ question:"ຜົນຄູນຫຼາຍກວ່າ \\(6\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(6 × 0,12\\)","\\(6 × 1,3\\)","\\(6 × 0,9\\)","\\(6 × 0,18\\)"], answer:"\\(6 × 1,3\\)"},
-{ question:"ຜົນຫານຫຼາຍກວ່າ \\(12\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(12 ÷ 2\\)","\\(12 ÷ 1,5\\)","\\(12 ÷ 0,8\\)","\\(12 ÷ 2,02\\)"], answer:"\\(12 ÷ 0,8\\)"},
-{"question":"ອັດຕາທີ່ສະແດງດ້ວຍຈໍານວນທົດສະນິຍົມ \\(0,04\\) ເທົ່າກັບເລກສ່ວນຮ້ອຍໃນຂໍໃດ?","choices": ["\\(4\\%\\)","\\(40\\%\\)","\\(400\\%\\)","\\(4000\\%\\)"],"answer":"\\(4\\%\\)"},
-{ question:"ອັດຕາທີ່ສະແດງດ້ວຍ \\(50%\\) ເທົ່າກັບຈໍານວນທົດສະນິຍົມໃນຂໍ້ໃດ?", choices: ["\\(0,5\\)","\\(0,05\\)","\\(0,005\\)","\\(0,0005\\)"], answer:"\\(0,5\\)"},
-{ question:"ສູດຄິດໄລ່ເນື້ອທີ່ຂອງຮູບສີ່ແຈຂ້າງຂະໜານແມ່ນຂໍ້ໃດ?", choices: ["ພື້ນ × ລວງສູງ \\(÷\\) \\(2\\)","ພື້ນ × ລວງສູງ","ເສັ້ນເນັ່ງຈອມ × ເສັ້ນເນັ່ງຈອມ \\(÷\\) \\(2\\)","ລວງຍາວ × ລວງກວ້າງ"], answer:"ພື້ນ × ລວງສູງ"},
-{ question:"ທະວີຄູນຮ່ວມໜ້ອຍສຸດຂອງ \\(3\\) ແລະ \\(5\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(9\\)","\\(10\\)","\\(12\\)","\\(15\\)"], answer:"\\(15\\)"},
-{ question:"ອັດຕາສ່ວນ \\(3 : 8\\) ມີຄ່າເທົ່າກັບອັດຕາສ່ວນໃນຂໍ້ໃດ?", choices: ["\\(6 : 10\\)","\\(6 : 12\\)","\\(6 : 14\\)","\\(6 : 16\\)"], answer:"\\(6 : 16\\)"},
-{"question":"ຈໍານວນ \\(0,002\\) ມີຄ່າເທົ່າກັບເລກສ່ວນໃນຂໍ້ໃດ?","choices": ["\\(\\frac{2}{1}\\)","\\(\\frac{2}{10}\\)","\\(\\frac{2}{100}\\)","\\(\\frac{2}{1000}\\)"],"answer":"\\(\\frac{2}{1000}\\)"},
-{"question":"ຈໍານວນປີ້ນຂອງ \\(6\\) ແມ່ນຂໍ້ໃດ?","choices": ["\\(\\frac{6}{1}\\)","\\(\\frac{6}{2}\\)","\\(\\frac{1}{6}\\)","\\(\\frac{2}{6}\\)"],"answer":"\\(\\frac{1}{6}\\)"},
-{"question":"ເລກສ່ວນ \\(\\frac{10}{4}\\) ກົງກັບເລກສ່ວນປະສົມໃນຂໍ້ໃດ?","choices": ["\\(2\\frac{1}{4}\\)","\\(2\\frac{2}{4}\\)","\\(2\\frac{3}{4}\\)","\\(2\\frac{4}{4}\\)"],"answer":"\\(2\\frac{2}{4}\\)"},
-{"question":"ເນື້ອທີ່ \\(25 000 m\\)\\(^{2}\\) ເທົ່າຈັກ \\(ha?\\)","choices": ["\\(0,25 ha\\)","\\(25 ha\\)","\\(2,5 ha\\)","\\(250 ha\\)"],"answer":"\\(2,5 ha\\)"},
-{ question:"\\(X : 3 = 10 : 6\\) ຈໍານວນທີ່ແທນໃສ່ \\(X\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(3\\)","\\(6\\)","\\(5\\)","\\(7\\)"], answer:"\\(5\\)"},
-{ question:"ຈໍານວນ \\(25,0139\\) ກົງກັບຄໍາອ່ານໃນຂໍ້ໃດ?", choices: ["ຊາວຫ້າຈຸດໜຶ່ງຮ້ອຍສາມສິບເກົ້າ","ຊາວຫ້າຈຸດໜຶ່ງພັນສາມສິບເກົ້າ","ຊາວຫ້າຈຸດສູນໜຶ່ງສາມເກົ້າ","ຊາວຫ້າຈຸດໜຶ່ງສາມເກົ້າ"], answer:"ຊາວຫ້າຈຸດສູນໜຶ່ງສາມເກົ້າ"},
-{ question:"ຮູບສີ່ແຈມີເສັ້ນເນັ່ງຈອມຈັກເສັ້ນ?", choices: ["\\(1\\) ເສັ້ນ","\\(2\\) ເສັ້ນ","\\(3\\) ເສັ້ນ","\\(4\\) ເສັ້ນ"], answer:"\\(2\\) ເສັ້ນ"},
-{ question:"ຜົນຄູນໜ້ອຍກວ່າ \\(6\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(6 × 0,75\\)","\\(6 × 1,05\\)","\\(6 × 2,04\\)","\\(6 × 1,2 \\)"], answer:"\\(6 × 0,75\\)"},
-{ question:"ຜົນຫານຫຼາຍກວ່າ \\(5\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(5 ÷ 1,5\\)","\\(5 ÷ 1\\)","\\(5 ÷ 0,25\\)","\\(5 ÷ 2\\)"], answer:"\\(5 ÷ 0,25\\)"},
-{"question":"ເລກ \\(6\\) ຢູ່ໃນເລກສ່ວນ \\(\\frac{6}{3}\\) ເອີ້ນວ່າຫຍັງ?","choices": ["ຈໍານວນພູດ","ພູດ","ເສດສ່ວນ","ທົດສະນິຍົມ"],"answer":"ຈໍານວນພູດ"},
-{"question":"ເລກສ່ວນທີ່ມີຄ່າເທົ່າກັບຈໍານວນຖ້ວນແມ່ນຂໍ້ໃດ?","choices": ["\\(\\frac{7}{2}\\)","\\(\\frac{9}{4}\\)","\\(\\frac{8}{6}\\)","\\(\\frac{6}{3}\\)"],"answer":"\\(\\frac{6}{3}\\)"},
-{"question":"ບໍລິມາດຂອງຮູບກ້ອນສາກ ເພິ່ນສະແດງດ້ວຍຫົວໜ່ວຍໃດ?","choices": ["\\(m\\)","\\(g\\)","\\(m^{2}\\)","\\(m^{3}\\)"],"answer":"\\(m^{3}\\)"},
-{"question":"ນໍ້າ \\(3 m^{3}\\) ເທົ່າຈັກ \\(L?\\)","choices": ["\\(30 L\\)","\\(300 L\\)","\\(3000 L\\)","\\(30000 L\\)"],"answer":"\\(3000 L\\)"},
-{ question:"ຄໍາຕອບຂອງປະໂຫຍກສັນຍະລັກ \\(6 ÷ 0,5\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(12\\)","\\(1,2\\)","\\(0,12\\)","\\(1,02\\)"], answer:"\\(12\\)"},
-{ question:"ຄໍາຕອບຂອງປະໂຫຍກສັນຍະລັກ \\(1,75 × 0,8\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(1,4\\)","\\(14\\)","\\(140\\)","\\(1400\\)"], answer:"\\(1,4\\)"},
-{"question":"ຈໍານວນ \\(\\frac{58}{8}\\) ກົງກັບຈໍານວນທົດສະນິຍົມໃນຂໍ້ໃດ?","choices": ["\\(7,2\\)","\\(7,25\\)","\\(7,02\\)","\\(7,5\\)"],"answer":"\\(7,25\\)"},
-{"question":"ຈໍານວນປີ້ນຂອງ \\(5\\) ແມ່ນຂໍ້ໃດ?","choices": ["\\(\\frac{20}{2}\\)","\\(\\frac{1}{5}\\)","\\(\\frac{5}{1}\\)","\\(\\frac{20}{4}\\)"],"answer":"\\(\\frac{1}{5}\\)"},
-{"question":"ຈໍານວນປີ້ນຂອງ \\(0,3\\) ແມ່ນຂໍ້ໃດ?","choices": ["\\(\\frac{3}{1}\\)","\\(\\frac{1}{3}\\)","\\(\\frac{3}{10}\\)","\\(\\frac{10}{3}\\)"],"answer":"\\(\\frac{10}{3}\\)"},
-{ question:"ປະໂຫຍກສັນຍະລັກ \\(1×4 + 0,1×7 + 0,01× 5\\) ແມ່ນອົງປະກອບຂອງຈໍານວນໃດ?", choices: ["\\(4,75\\)","\\(4,05\\)","\\(4,705\\)","\\(4,751\\)"], answer:"\\(4,75\\)"},
-{"question":"ເລກສ່ວນ \\(\\frac{8}{15}\\) ແມ່ນຕົວເລກໃດເປັນຈໍານວນພູດ?","choices": ["\\(8\\)","\\(1\\)","\\(5\\)","\\(15\\)"],"answer":"\\(8\\)"},
-{"question":"ເນື້ອທີ່ຂອງຮູບສີ່ແຈສາກ ເພິ່ນສະແດງດ້ວຍຫົວໜ່ວຍໃດ?","choices": ["\\(m\\)","\\(L\\)","\\(m^{2}\\)","\\(m^{3}\\)"],"answer":"\\(m^{2}\\)"},
-{ question:"ຜົນຫານໜ້ອຍກວ່າ \\(14\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(14 ÷ 0,5\\)","\\(14 ÷ 0,15\\)","\\(14 ÷ 0,51\\)","\\(14 ÷ 1,5\\)"], answer:"\\(14 ÷ 1,5\\)"},
-{ question:"ປະໂຫຍກສັນຍາລັກ \\(1 × 6 + 0,1 × 2 + \\)\\(0,01 × 4 + 0,001 × 5\\) ແມ່ນອົງປະກອບຂອງຈໍານວນໃດ?", choices: ["\\(6,25\\)","\\(6,025\\)","\\(6,245\\)","\\(6,52\\)"], answer:"\\(6,245\\)"},
-{ question:"ຮູບເລຂາຄະນິດທີ່ສາມາດເຕັງຊ້ອນກັນພໍດີ ເອີ້ນວ່າຫຍັງ?", choices: ["ທຽບເທົ່າກັນ","ຂະໜານກັນ","ຕັ້ງສາກກັນ","ການຂະຫຍາຍຮູບ"], answer:"ທຽບເທົ່າກັນ"},
-{ question:"ຜົນຄູນທີ່ໜ້ອຍກວ່າ \\(7\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(7 × 0,78\\)","\\(7 × 1,12\\)","\\(7 × 1,07\\)","\\(7 × 2,01\\)"], answer:"\\(7 × 0,78\\)"},
-{"question":"ການຄັດຈ້ອນເລກສ່ວນ \\(\\frac{84}{32}\\) ຂໍ້ໃດຖືກຕ້ອງທີ່ສຸດ?","choices": ["\\(\\frac{19}{8}\\)","\\(\\frac{20}{8}\\)","\\(\\frac{21}{8}\\)","\\(\\frac{22}{8}\\)"],"answer":"\\(\\frac{21}{8}\\)"},
-{"question":"ເລກສ່ວນໃນຂໍ້ໃດທີ່ມີຄ່າເທົ່າກັບຈໍານວນຖ້ວນ?","choices": ["\\(\\frac{3}{2}\\)","\\(\\frac{8}{4}\\)","\\(\\frac{6}{8}\\)","\\(\\frac{9}{4}\\)"],"answer":"\\(\\frac{8}{4}\\)"},
-{"question":"ນໍ້າ \\(3000 L\\) ເທົ່າຈັກ \\(m^{3}\\)?","choices": ["\\(0,3 m^{3}\\)","\\(0,03 m^{3}\\)","\\(3 m^{3}\\)","\\(30 m^{3}\\)"],"answer":"\\(3 m^{3}\\)"},
-{ question:"ຈໍານວນທີ່ໃກ້ຄຽງທີ່ສຸດກັບ \\(1800\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(1738\\)","\\(1890\\)","\\(1765\\)","\\(1838\\)"], answer:"\\(1765\\)"},
-{ question:"ປະໂຫຍກສັນຍະລັກທີ່ເປັນອົງປະກອບຂອງ \\(61,508\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(10 × 6 + 1 × 10 + \\)\\(0,1 × 5 + 0,001 × 8 \\)","\\(10 × 6 + 1 × 1 + \\)\\(0,1 × 5 + 0,001 × 8 \\)","\\(10 × 6 + 1 × 1 + \\)\\(0,1 × 5 + 0,01 × 8\\)","\\(10 × 6 + 1 × 1 + 0,01\\)\\( × 5 + 0,001 × 8\\)"], answer:"\\(10 × 6 + 1 × 1 + \\)\\(0,1 × 5 + 0,001 × 8 \\)"},
-{"question":"ຜົນການຄິດໄລ່ \\(\\frac{10}{24}\\) \\(× 0,72 ÷ 5\\) ກົງກັບຄໍາຕອບຂໍ້ໃດ?","choices": ["\\(36,86\\)","\\(0,56\\)","\\(0,06\\)","\\(1,5\\)"],"answer":"\\(0,06\\)"},
-{ question:"ຮູບສາມແຈສະເໝີມີຈັກເເກນເຄິ່ງຄື?", choices: ["\\(1\\) ແກນເຄິ່ງຄື","\\(2\\) ແກນເຄິ່ງຄື","\\(3\\) ແກນເຄິ່ງຄື","\\(4\\)  ແກນເຄິ່ງຄື"], answer:"\\(3\\) ແກນເຄິ່ງຄື"},
-{ question:"ມີພາຊະນະທີ່ເປັນຮູບກ້ອນສາກເຊິ່ງຄວາມຍາວຂອງຂ້າງແມ່ນ \\(6 cm.\\) ຖ້າຖອກນໍ້າໃສ່ຈົນເຕັມຈະມີນໍ້າຈັກ\\( L?\\)", choices: ["\\(0,216 L\\)","\\(216 L\\)","\\(2160 L\\)","\\(2,16 L\\)"], answer:"\\(0,216 L\\)"},
-{ question:"ໃນປະໂຫຍກສັນຍະລັກ \\(30 × X = 735\\) ຈໍານວນທີ່ແທນໃສ່ \\(X\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(24,5\\)","\\(25,4 \\)","\\(24\\)","\\(25\\)"], answer:"\\(24,5\\)"},
-{ question:"ການສະແດງອັດຕາສ່ວນເທົ່າກັນທີ່ບໍ່ຖືກຕ້ອງເເມ່ນຂໍ້ໃດ?", choices: ["\\(8 : 12 = 20 : 30 \\)","\\(14 : 16 = 56 : 64\\)","\\(9 : 7 = 108 : 84\\)","\\(6 : 13 = 18 : 33 \\)"], answer:"\\(6 : 13 = 18 : 33 \\)"},
-{ question:"ອັດຕາສ່ວນ \\(16 : 8\\) ມີຄ່າເທົ່າກັບອັດຕາສ່ວນໃນຂໍ້ໃດ?", choices: ["\\(10 : 8 \\)","\\(8 : 6\\)","\\(6 : 4\\)","\\(4:2\\)"], answer:"\\(4:2\\)"},
-{ question:"ຜົນຄູນທີ່ໜ້ອຍກ່ອນ \\(7\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(7 × 0,32\\)","\\(7 × 1,45\\)","\\(7 × 1,09\\)","\\(7 × 2,31\\)"], answer:"\\(7 × 0,32\\)"},
-{"question":"ຈໍານວນທົດສະນິຍົມ \\(0,68\\) ກົງກັບເລກສ່ວນໃນຂໍ້ໃດ?","choices": ["\\(\\frac{68}{10}\\)","\\(\\frac{68}{100}\\)","\\(\\frac{68}{1000}\\)","\\(\\frac{68}{10000}\\)"],"answer":"\\(\\frac{68}{100}\\)"},
-{ question:"ຜົນການຄິດໄລ່ \\(2 × 10 × 18 + 6 + 23 + 11\\) ກົງກັບຄໍາຕອບຂໍ້ໃດ?", choices: ["\\(420\\)","\\(400\\)","\\(390\\)","\\(389\\)"], answer:"\\(400\\)"},
-{ question:"ສາມຈໍານວນໃດທີ່ມີຜົນຄູນເທົ່າກັບ \\(252\\)?", choices: ["\\(4; 7; 9\\)","\\(4; 6; 5\\)","\\(7; 9; 6\\)","\\(4, 9; 2\\)"], answer:"\\(4; 7; 9\\)"},
-{ question:"ຈໍານວນໃດທີ່ຫານຂາດໃຫ້ \\(2; 4\\) ແລະ \\(6\\) ພ້ອມກັນ?", choices: ["\\(480\\)","\\(517\\)","\\(370\\)","\\(550\\)"], answer:"\\(480\\)"},
-{ question:"ຈໍານວນທີ່ເປັນ \\(10\\) ເທື່ອຂອງ \\(3,28\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(32,8\\)","\\(328\\)","\\(3280\\)","\\(32800\\)"], answer:"\\(32,8\\)"},
-{"question":"ເລກສ່ວນ \\(\\frac{12}{3}\\) ແມ່ນຕົວເລກໃດແມ່ນພູດ?","choices": ["\\(2\\)","\\(3\\)","\\(4\\)","\\(12\\)"],"answer":"\\(3\\)"},
-{"question":"ເລກສ່ວນໃນຂໍ້ໃດທີ່ມີຄ່າເທົ່າກັບພູດ?","choices": ["\\(\\frac{18}{9}\\)","\\(\\frac{16}{4}\\)","\\(\\frac{14}{7}\\)","\\(\\frac{4}{4}\\)"],"answer":"\\(\\frac{16}{4}\\)"},
-{"question":"ອັດຕາທີ່ສະແດງດ້ວຍຈໍານວນທົດສະນິຍົມ \\(0,8\\) ເທົ່າກັບເລກສ່ວນຮ້ອຍໃນຂໍໃດ?","choices": ["\\(8\\%\\)","\\(80\\%\\)","\\(800\\%\\)","\\(8000\\%\\)"],"answer":"\\(80\\%\\)"},
-{ question:"ອັດຕາທີ່ສະແດງດ້ວຍ \\(25%\\) ເທົ່າກັບຈໍານວນທົດສະນິຍົມໃນຂໍ້ໃດ?", choices: ["\\(0,25\\)","\\(0,5\\)","\\(0,75\\)","\\(1.5\\)"], answer:"\\(0,25\\)"},
-{ question:"ອັດຕາສ່ວນ \\(2 : 4\\) ມີຄ່າເທົ່າກັບອັດຕາສ່ວນໃນຂໍ້ໃດ?", choices: ["\\(6 : 4\\)","\\(6 : 6\\)","\\(6 : 9\\)","\\(6 : 12\\)"], answer:"\\(6 : 12\\)"},
-{"question":"ຈໍານວນ \\(0,05\\) ມີຄ່າເທົ່າກັບເລກສ່ວນໃນຂໍ້ໃດ?","choices": ["\\(\\frac{5}{1}\\)","\\(\\frac{5}{10}\\)","\\(\\frac{5}{100}\\)","\\(\\frac{5}{1000}\\)"],"answer":"\\(\\frac{5}{100}\\)"},
-{ question:"ຈໍານວນ \\(32.461\\) ກົງກັບຄໍາອ່ານໃນຂໍ້ໃດ?", choices: ["ສາມສິບສອງຈຸດສີ່ຫົກໜຶ່ງ","ສາມສິບສອງຈຸດສີ່ຮ້ອຍຫົກສິບເອັດ","ສາມສິບສອງຈຸດສີ່ຮ້ອຍຫົກສິບໜຶ່ງ","ສາມສອງຈຸດສີ່ຫົກໜຶ່ງ"], answer:"ສາມສິບສອງຈຸດສີ່ຫົກໜຶ່ງ"},
-{"question":"ເລກ \\(4\\) ຢູ່ໃນເລກສ່ວນ \\(\\frac{10}{4}\\) ເອີ້ນວ່າຫຍັງ?","choices": ["ຈໍານວນພູດ","ພູດ","ເສດສ່ວນ","ທົດສະນິຍົມ"],"answer":"ພູດ"},
-{"question":"ນໍ້າ \\(9 m^{3}\\) ເທົ່າຈັກ \\(L?\\)","choices": ["\\(90 L\\)","\\(900 L\\)","\\(9000 L\\)","\\(90000 L\\)"],"answer":"\\(9000 L\\)"},
-{ question:"ຄໍາຕອບຂອງປະໂຫຍກສັນຍະລັກ \\(12 ÷ 5\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(2.4\\)","\\(4.2\\)","\\(24\\)","\\(42\\)"], answer:"\\(2.4\\)"},
-{ question:"ຄໍາຕອບຂອງປະໂຫຍກສັນຍະລັກ \\(2,52 × 0,65\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(1.638\\)","\\(16.38\\)","\\(163.8\\)","\\(1638\\)"], answer:"\\(1.638\\)"},
-{"question":"ຈໍານວນ \\(\\frac{10}{4}\\) ກົງກັບຈໍານວນທົດສະນິຍົມໃນຂໍ້ໃດ?","choices": ["\\(5,2\\)","\\(2,5\\)","\\(1,5\\)","\\(1,2\\)"],"answer":"\\(2,5\\)"},
-{ question:"ຜົນຫານໜ້ອຍກວ່າ \\(6\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(6 ÷ 0,3\\)","\\(6 ÷ 0,58\\)","\\(6 ÷ 0,99\\)","\\(6 ÷ 1,1\\)"], answer:"\\(6 ÷ 1,1\\)"},
-{"question":"ເລກສ່ວນ \\(\\frac{9}{4}\\) ແມ່ນຕົວເລກໃດເປັນຈໍານວນພູດ?","choices": ["\\(9\\)","\\(7\\)","\\(4\\)","\\(2\\)"],"answer":"\\(9\\)"},
-{ question:"ຜົນຫານໜ້ອຍກວ່າ \\(4\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(4 ÷ 0,4\\)","\\(4 ÷ 0,76\\)","\\(4 ÷ 0,30\\)","\\(4 ÷ 1,5\\)"], answer:"\\(4 ÷ 1,5\\)"},
-{ question:"ຜົນຄູນທີ່ໜ້ອຍກວ່າ \\(6\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(6 × 0,32\\)","\\(6 × 1,21\\)","\\(6 × 1,70\\)","\\(6 × 3,10\\)"], answer:"\\(6 × 0,32\\)"},
-{ question:"ຜົນຄູນທີ່ໜ້ອຍກວ່າ \\(15\\) ແມ່ນຂໍ້ໃດ?", choices: ["\\(15 × 0,43\\)","\\(15 × 1,32\\)","\\(15 × 1,65\\)","\\(15 × 2,71\\)"], answer:"\\(15 × 0,43\\)"},
-{"question":"ເລກສ່ວນໃນຂໍ້ໃດທີ່ມີຄ່າເທົ່າກັບຈໍານວນຖ້ວນ?","choices": ["\\(\\frac{4}{3}\\)","\\(\\frac{16}{8}\\)","\\(\\frac{7}{4}\\)","\\(\\frac{12}{5}\\)"],"answer":"\\(\\frac{16}{8}\\)"},
-{"question":"ນໍ້າ \\(2000 L\\) ເທົ່າຈັກ \\(m^{3}\\)?","choices": ["\\(0,2 m^{3}\\)","\\(0,02 m^{3}\\)","\\(2 m^{3}\\)","\\(20 m^{3}\\)"],"answer":"\\(2 m^{3}\\)"},
-{ question:"ມີພາຊະນະທີ່ເປັນຮູບກ້ອນສາກເຊິ່ງຄວາມຍາວຂອງຂ້າງແມ່ນ \\(4 cm.\\) ຖ້າຖອກນໍ້າໃສ່ຈົນເຕັມຈະມີນໍ້າຈັກ\\( L?\\)", choices: ["\\(0,064 L\\)","\\(0.64 L\\)","\\(640 L\\)","\\(6,4 L\\)"], answer:"\\(0,064 L\\)"},
-{ question:"ໃນປະໂຫຍກສັນຍະລັກ \\(7 × X = 21\\) ຈໍານວນທີ່ແທນໃສ່ \\(X\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(31\\)","\\(13 \\)","\\(3\\)","\\(1\\)"], answer:"\\(3\\)"},
-{ question:"ມີພາຊະນະທີ່ເປັນຮູບກ້ອນສາກເຊິ່ງຄວາມຍາວຂອງຂ້າງແມ່ນ \\(2 cm.\\) ຖ້າຖອກນໍ້າໃສ່ຈົນເຕັມຈະມີນໍ້າຈັກ\\( L?\\)", choices: ["\\(0,80 L\\)","\\(0.8 L\\)","\\(8 L\\)","\\(80 L\\)"], answer:"\\(8 L\\)"},
-{ question:"ໃນປະໂຫຍກສັນຍະລັກ \\(59 + X = 99\\) ຈໍານວນທີ່ແທນໃສ່ \\(X\\) ແມ່ນເທົ່າໃດ?", choices: ["\\(40\\)","\\(4\\)","\\(0.4\\)","\\(0.40\\)"], answer:"\\(40\\)"},
-{ question:"ນໍ້າໜັກຂອງຄໍາ \\(8\\) ສະຫຼຶງເທົ່າກັບຈັກບາດ?", choices: ["\\(1\\) ບາດ","\\(2\\) ບາດ","\\(3\\) ບາດ","\\(4\\) ບາດ"], answer:"\\(2\\) ບາດ"},
-{ question:"ສູດຄິດໄລ່ລວງຮອບຂອງຮູບຈະຕຸລັດແມ່ນຂໍ້ໃດ?", choices: ["\\(C + C\\)","\\(C × C\\)","\\(C × 4\\)","\\(C + 4\\)"], answer:"\\(C × 4\\)"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ເນື້ອທີ່ຮູບສີ່ແຈຂ້າງຂະໜານ?", choices: ["ຄວາມຍາວ × ລວງສູງ","ຄວາມກວ້າງ × ລວງສູງ","ພື້ນ × ລວງສູງ","ພື້ນ \\(÷\\) ລວງສູງ"], answer:"ພື້ນ × ລວງສູງ"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ເນື້ອທີ່ຮູບສາມແຈ?", choices: ["ພື້ນ × ລວງສູງ × \\(2\\)","ພື້ນ × ລວງສູງ \\(÷\\) \\(2\\)","ພື້ນ \\(÷\\) ລວງສູງ × \\(2\\)","ພື້ນ \\(÷\\) ລວງສູງ \\(÷\\) \\(2\\)"], answer:"ພື້ນ × ລວງສູງ \\(÷\\) \\(2\\)"},
-{ question:"ຂໍ້ໃດແມ່ນສູດຄິດໄລ່ເນື້ອທີ່ຂອງຮູບຄາງໝູ?", choices: ["(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ","(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສຸງ × \\(2\\)","(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ \\(÷\\) \\(2\\)","(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ + \\(2\\)"], answer:"(ພື້ນນ້ອຍ + ພື້ນໃຫຍ່) × ລວງສູງ \\(÷\\) \\(2\\)"},
-{"question":"ຂໍ້ໃດແມ່ນສູດເນື້ອທີ່ຂອງວົງມົນ?","choices": ["ລັດສະໝີ × ລັດສະໝີ × \\(\\pi\\)","ລັດສະໝີ × ລັດສະໝີ \\(÷\\) \\(\\pi\\)","ລັດສະໝີ × ລັດສະໝີ + \\(\\pi\\)","ລັດສະໝີ × ລັດສະໝີ - \\(\\pi\\)"],"answer":"ລັດສະໝີ × ລັດສະໝີ × \\(\\pi\\)"},
-{ question:"ບໍລິມາດຂອງຮູບກັບສາກແມ່ນຂໍ້ໃດ?", choices: ["ລວງກວ້າງ × ລວງຍາວ × ລວງສູງ","ລວງກວ້າງ × ລວງຍາວ + ລວງສູງ","ລວງກວ້າງ × ລວງຍາວ - ລວງສູງ","ລວງກວ້າງ × ລວງຍາວ \\(÷\\) ລວງສູງ"], answer:"ລວງກວ້າງ × ລວງຍາວ × ລວງສູງ"},
-{ question:"ບໍລິມາດຂອງຮູບກ້ອນສາກແມ່ນຂໍ້ໃດ?", choices: ["ຂ້າງ × ຂ້າງ + ຂ້າງ","ຂ້າງ × ຂ້າງ × ຂ້າງ","ຂ້າງ × ຂ້າງ - ຂ້າງ","ຂ້າງ × ຂ້າງ \\(÷\\) ຂ້າງ"], answer:"ຂ້າງ × ຂ້າງ × ຂ້າງ"},
-{ question:"ຂໍ້ໃດແມ່ນການຊອກຫາຄວາມໄວ?", choices: ["ໄລຍະທາງ \\(÷\\) ເວລາ","ໄລຍະທາງ × ເວລາ","ໄລຍະທາງ - ເວລາ","ໄລຍະທາງ + ເວລາ"], answer:"ໄລຍະທາງ \\(÷\\) ເວລາ"},
-{ question:"ຂໍ້ໃດແມ່ນການຊອກໄລຍະທາງ?", choices: ["ຄວາມໄວ \\(÷\\) ເວລາ","ຄວາມໄວ × ເວລາ","ຄວາມໄວ - ເວລາ","ຄວາມໄວ + ເວລາ"], answer:"ຄວາມໄວ × ເວລາ"},
+        { question:"ຂໍ້ໃດລຸ່ມນີ້ ບໍ່ຖືກຕ້ອງ?", choices: ["\\(29 + 92 = (2 + 9) × (9 + 2)\\)","\\(37 + 74 = (4 + 7) × (7 + 4)\\)","\\(36 + 63 = (3 + 6) × (6 + 3) \\)","\\(56 + 65 = (5 + 6) × (6 + 5) \\)"], answer:"\\(37 + 74 = (4 + 7) × (7 + 4)\\)"},
       ],
       sci: [
-{ question: "ຂໍ້ໃດທີ່ສະແດງເຖິງຄວາມຮູ້ບຸນຄຸນຕໍ່ ປູ່, ຍ່າ, ຕາ, ນາຍ? ", choices: ["ເວົ້າສຽງແຂງກະດ້າງ", "ຄວາມແຈ່ມໃສ", "ເບິ່ງເພິ່ນເວລາເຈັບເປັນ", "ເວົ້າສຽງດັງ "], answer: "ເບິ່ງເພິ່ນເວລາເຈັບເປັນ" },
-{ question: "ຂໍ້ໃດລຸ່ມນີ້ສະແດງເຖິງການເປັນເພື່ອນທີ່ດີ? ", choices: ["ກ່າຍບົດຮຽນ ແລະ ແກ້ບົດເຝິກຫັດໃຫ້ໝູ່", "ຮັກແພງສາມັກຄີຊ່ວຍເຫຼືອກັນດ້ວຍຄວາມຈິງໃຈ", "ອິດສາບັງບຽດ, ສັດຊື່ຕໍ່ໝູ່ເພື່ອນ", "ເຫັນໝູ່ອອກແຮງງານໂຕເອງເບິ່ງເສີຍ"], answer: "ຮັກແພງສາມັກຄີຊ່ວຍເຫຼືອກັນດ້ວຍຄວາມຈິງໃຈ" },
-{ question: "ອະໄວຍະວະໃດທີ່ຟອກເລືອດດໍາໃຫ້ກາຍເປັນເລືອດແດງ? ", choices: ["ປອດ", "ຕັບ", "ຫົວໃຈ", "ໝາກໄຂ່ຫຼັງ"], answer: "ປອດ" },
-{ question: "ການເກີດໃໝ່ຂອງສິ່ງທີ່ມີຊີວິດທີ່ຍັງຮັກສາລັກສະນະພັນຂອງ ພໍ່, ແມ່ ເອີ້ນວ່າຫຍັງ? ", choices: ["ການຂະຫຍາຍພັນ", "ການເລືອກ ພໍ່, ແມ່ພັນ", "ການປັບປຸງພັນ", "ການສືບພັນ"], answer: "ການສືບພັນ" },
-{ question: "ຂໍ້ໃດແມ່ນສັດທີ່ມີກະດູກສັນຫຼັງທັງໝົດ? ", choices: ["ງົວ, ຄວາຍ, ບົ້ງ", "ງົວ, ຄວາຍ, ປູ", "ງົວ, ຄວາຍ, ຊ້າງ", "ງົວ, ປີງ, ຫອຍ"], answer: "ງົວ, ຄວາຍ, ຊ້າງ" },
-{ question: "ທາດເຄມີປະເພດໃດທີ່ຈັດເຂົ້າໃນຈໍາພວກບໍລິໂພກ? ", choices: ["ນໍ້າຢາລ້າງຈານ", "ນໍ້າອັດລົມ", "ນໍ້າຫອມ", "ນໍ້າມັນແອດຊັງ"], answer: "ນໍ້າອັດລົມ" },
-{ question: "ເຄື່ອງໃຊ້ໄຟຟ້າລຸ່ມນີ້ແມ່ນອັນໃດທີ່ປ່ຽນເປັນພະລັງງານໄຟຟ້າ ແລະ ເປັນພະລັງງານກົນຈັກ? ", choices: ["ໝໍ້ຕົ້ມນໍາໄຟຟ້າ", "ເຄື່ອງບົດໝາກໄມ້", "ດອກໄຟຟ້າ", "ໂທລະສັບ"], answer: "ເຄື່ອງບົດໝາກໄມ້" },
-{ question: "ວັນສ້າງຕັ້ງ ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ ແມ່ນວັນທີ, ເດືອນ, ປີໃດ? ", choices: ["2 ທັນວາ 1975", "22 ມີນາ 1955", "20 ມັງກອນ 1949", "23 ສິງຫາ 1975"], answer: "2 ທັນວາ 1975" },
-{ question: "ຂໍ້ໃດແມ່ນ ວິທີປ້ອງກັນພະຍາດໂຄວິດ 19 ທີ່ຖືກຕ້ອງ? ", choices: ["ລ້າງມືດ້ວຍນໍ້າທໍາມະດາ, ໃສ່ຜ້າອັດປາກ, ຮັກສາໄລຍະຫ່າງ 1 ແມັດຂຶ້ນໄປ", "ລ້າງມືໃສ່ສະບູ ແລະ ເຈວ, ໃສ່ຜ້າອັດປາກ, ຮັກສາໄລຍະຫ່າງ 1 ແມັດຂຶ້ນໄປ", "ລ້າງມືໃສ່ສະບູ, ຮັກສາໄລຍະຫ່າງ 1 ແມັດຂຶ້ນໄປ", "ລ້າງມືໃສ່ສະບູ, ເຈວລ້າງມື, ຮັກສາໄລຍະຫ່າງ 1 ແມັດຂຶ້ນໄປ"], answer: "ລ້າງມືໃສ່ສະບູ ແລະ ເຈວ, ໃສ່ຜ້າອັດປາກ, ຮັກສາໄລຍະຫ່າງ 1 ແມັດຂຶ້ນໄປ" },
-{ question:"ອັກສອນຫຍໍ້ຂອງອົງການສະຫະປະຊາຊາດແມ່ນຫຍັງ?", choices: ["UN","WHO","UNESCO","UNICEF"], answer:"UN"},
-{ question:"ຂໍ້ໃດຄືຜົນເສຍຫາຍຈາກການຕັດໄມ້ທໍາລາຍປ່າຫຼາຍທີ່ສຸດ?", choices: ["ເຄື່ອງປ່າຂອງດົງຖືກທໍາລາຍ","ສັດປ່າບໍ່ມີທີ່ຢູ່ອາໄສ","ຂາດແຄນຊັບພະຍາກອນປ່າໄມ້","ເຮັດໃຫ້ເກີດໄພທໍາມະຊາດ"], answer:"ເຮັດໃຫ້ເກີດໄພທໍາມະຊາດ"},
-{ question:"ປະທານປະເທດຄົນທໍາອິດຂອງ ສ.ປ.ປ ລາວ ແມ່ນທ່ານໃດ?", choices: ["ທ່ານ ສຸພານຸວົງ","ທ່ານ ໄກສອນ ພົມວິຫານ","ທ່ານ ຄໍາໄຕ ສີພັນດອນ","ທ່ານ ໝູຮັກ ພູມສະຫວັນ"], answer:"ທ່ານ ສຸພານຸວົງ"},
-{ question:"ຂໍ້ໃດ ກົງກັບ ຄໍາວ່າເດືອນອ້າຍ(ຈຽງ) ໃນໜຶ່ງປີຂອງຈັນທະລະຄະຕິມີ 12 -13 ເດືອນ?", choices: ["ເດືອນທີສີ່","ເດືອນທີສາມ","ເດືອນທີສອງ","ເດືອນທີໜຶ່ງ"], answer:"ເດືອນທີໜຶ່ງ"},
-{ question:"ຂໍ້ໃດແມ່ນປູສະນີຍະວັດຖຸ?", choices: ["ພະທາດຫຼວງ","ວັດອົງຕື້","ພະບາງ","ເສົາຫີນຕັ້ງ"], answer:"ພະບາງ"},
-{ question:"ການໃຊ້ນໍ້າຢ່າງປະຢັດແມ່ນແນວໃດ?", choices: ["ປ່ອຍທໍ່ນໍ້າຮົ່ວບໍ່ມີເວລາແປງ","ໃຊ້ສາຍຢາງສີດນໍ້າລ້າງລົດເລີຍ","ໃຊ້ນໍ້າແລ້ວບໍ່ປິດກັອກ","ປິດກ໋ອກນໍ້າເມື່ອເວລາຖູແຂ້ວ"], answer:"ປິດກ໋ອກນໍ້າເມື່ອເວລາຖູແຂ້ວ"},
-{ question:"ສະຖານທີ່ຢູ່ພາກໃດຂອງປະເທດລາວທີ່ມີລະເບີດບໍ່ທັນແຕກຫຼາຍທີ່ສຸດ?", choices: ["ພາກເໜືອ","ພາກກາງ","ພາກໃຕ້","ພາກເໜືອ ແລະ ພາກກາງ"], answer:"ພາກເໜືອ ແລະ ພາກກາງ"},
-{ question:"ການປະຕິບັດໃນຂໍ້ໃດທີ່ສະແດງເຖິງການອະນຸລັກສະພາບແວດລ້ອມ?", choices: ["ຈຸດຂີ້ເຫຍື້ອທຸກໆມື້","ປູກຕົ້ນໄມ້ທົດແທນຕົ້ນໄມ້ທີ່ຖືກຕັດໄປ","ໃຊ້ຢາຂ້າແມງໄມ້ ເພື່ອໃສ່ຜົນລະປູກ","ໃຊ້ລົດຈັກແທນລົດບັນທຸກ ເພື່ອຫຼຸດມົນລະພິດ"], answer:"ປູກຕົ້ນໄມ້ທົດແທນຕົ້ນໄມ້ທີ່ຖືກຕັດໄປ"},
-{ question:"ການເກີດສຸລິຍະຄາດເກີດຂຶ້ນກົງກັບຂໍ້ໃດ?", choices: ["ຕໍາແໜ່ງຂອງດາວເຄາະໃນລະບົບສຸລິຍະ","ຄວາມຜິດປົກກະຕິຂອງແກ໊ສໃນອະວະກາດ","ຕໍາແໜ່ງດວງອາທິດ, ໂລກ ແລະ ດວງຈັນຕັ້ງສາກກັນ","ຄວາມແຮງຂອງລະບົບສຸລິຍະ ແລະ ແຮງດຶງດູດຂອງດວງອາທິດ"], answer:"ຕໍາແໜ່ງຂອງດາວເຄາະໃນລະບົບສຸລິຍະ"},
-{ question:"ຂໍ້ໃດແມ່ນປະເທດສະມາຊິກສະມາຄົມປະຊາຊາດອາຊີຕາເວັນອອກສຽງໃຕ້ທັງໝົດ?", choices: ["ບຣູໄນ, ກໍາປູເຈຍ, ລາວ","ໄທ, ຫວຽດນາມ, ຈີນ","ຟິລິບປິນ, ຢີ່ປຸ່ນ, ມຽນມາ","ມາເລເຊຍ, ສິງກະໂປ, ເກົາຫຼີ"], answer:"ບຣູໄນ, ກໍາປູເຈຍ, ລາວ"},
-{ question:"ອະໄວຍະວະໃດກ່ຽວຂ້ອງກັບການຫາຍໃຈເຂົ້າ-ອອກ?", choices: ["ຕັບອ່ອນ","ກະບັງລົມ","ກະເພາະ","ໄຂ່ຫຼັງ"], answer:"ກະບັງລົມ"},
-{ question:"ຂໍ້ໃດຂອງພືດມີໜ້າທີ່ສ້າງອາຫານ?", choices: ["ໃບ","ດອກ","ໝາກ","ຮາກ"], answer:"ໃບ"},
-{ question:"ກະແສໄຟຟ້າທີ່ໃຊ້ໃນເຮືອນເປັນໄຟຟ້າຊະນິດໃດ?", choices: ["ໄຟຟ້າສະຖິດ","ໄຟຟ້າກະແສສະຫຼັບ","ໄຟຟ້າກະແສກົງ","ໄຟຟ້າຊັກນໍາ"], answer:"ໄຟຟ້າກະແສສະຫຼັບ"},
-{ question:"ດາວເຄາະທີ່ມີຂະໜາດໃຫຍ່ທີ່ສຸດໃນລະບົບສຸລິຍະຈັກກະວານແມ່ນດາວເຄາະໃນຂໍ້ໃດ?", choices: ["ໂລກ","ດາວເສົາ","ດາວອັງຄານ","ດາວພະຫັດ"], answer:"ດາວພະຫັດ"},
-{ question:"ສິ່ງໃດແມ່ນຄວາມສະເໝີພາບ ຍິງ-ຊາຍ?", choices: ["ເດັກຊາຍຕ້ອງມີການສຶກສາສູງ","ເດັກຍິງມີໜ້າທີ່ເຮັດອະນາໄມເຮືອນຝ່າຍດຽວ","ເດັກຊາຍມີສິດສະແດງຄວາມສາມາດຫຼາຍກວ່າເດັກຍິງ","ເດັກຍິງ ແລະ ເດັກຊາຍສາມາດມີບົດບາດ, ໜ້າທີ່ ແລະ ເຮັດໜ້າວຽກຄືກັນໄດ້"], answer:"ເດັກຍິງ ແລະ ເດັກຊາຍສາມາດມີບົດບາດ, ໜ້າທີ່ ແລະ ເຮັດໜ້າວຽກຄືກັນໄດ້"},
-{ question:"ສະຖິຕິຈໍານວນຄັ້ງ, ອຸບັດເຫດຕາມຖະໜົນປະຈໍາປີ 2020 ຂອງນະຄອນຫຼວງມີເທົ່າໃດ?", choices: ["1155 ຄັ້ງ","1156 ຄັ້ງ","1157 ຄັ້ງ","1158 ຄັ້ງ"], answer:"1155 ຄັ້ງ"},
-{ question:"ສ່ວນປະກອບທີ່ສໍາຄັນຂອງລົດຖີບມີຈັກຢ່າງ?", choices: ["7 ຢ່າງ","8 ຢ່າງ","9 ຢ່າງ","10 ຢ່າງ"], answer:"8 ຢ່າງ"},
-{ question:"ສະພາບແວດລ້ອມແບ່ງອອກເປັນຈັກປະເພດ?", choices: ["3 ປະເພດ","4 ປະເພດ","5 ປະເພດ","6 ປະເພດ"], answer:"3 ປະເພດ"},
-{ question:"ການປັບຕົວຂອງສິ່ງທີ່ມີຊີວິດແມ່ນເພື່ອຫຍັງ?", choices: ["ເພື່ອຮັກສາຮູບຮ່າງລັກສະນະ","ເພື່ອໃຫ້ສາມາດຢູ່ລອດໄດ້","ເພື່ອຮັກສາພັນເດີມ","ເພື່ອຮັກສາພໍ່ພັນ ແລະ ແມ່ພັນ"], answer:"ເພື່ອໃຫ້ສາມາດຢູ່ລອດໄດ້"},
-{ question:"ປອດຂອງຄົນເຮົາປະກອບມີຈັກເບື້ອງ?", choices: ["2 ເບື້ອງ","3 ເບື້ອງ","4 ເບື້ອງ","5 ເບື້ອງ"], answer:"2 ເບື້ອງ"},
-{ question:"ລະບົບໝູນວຽນຂອງເລືອດປະກອບມີຫຍັງແດ່?", choices: ["ຫົວໃຈ, ເສັ້ນເລືອດດໍາ, ເສັ້ນເລືອດແດງ, ເສັ້ນເລືອດຝອຍ, ຕັບ","ຫົວໃຈ, ເສັ້ນເລືອດດໍາ, ເສັ້ນເລືອດແດງ, ເສັ້ນເລືອດຝອຍ, ໝາກໄຂ່ຫຼັງ","ຫົວໃຈ, ເສັ້ນເລືອດ, ເສັ້ນເລືອດແດງ, ເສັ້ນເລືອດຝອຍ, ປອດ","ຫົວໃຈ, ເສັ້ນເລືອດດໍາ, ເສັ້ນເລືອດແດງ, ເສັ້ນເລືອດຝອຍ ແລະ ເລືອດ"], answer:"ຫົວໃຈ, ເສັ້ນເລືອດດໍາ, ເສັ້ນເລືອດແດງ, ເສັ້ນເລືອດຝອຍ ແລະ ເລືອດ"},
-{ question:"ລະບົບປະສາດໃນຮ່າງກາຍຄົນເຮົາມີຫຍັງແດ່?", choices: ["ເສັ້ນປະສາດ, ສະໝອງ ແລະ ອອກແອກສັນຫຼັງ","ເສັ້ນປະສາດ, ສະໝອງ ແລະ ກະດູກສັນຫຼັງ","ເສັ້ນປະສາດ, ສະໝອງ ແລະ ເສັ້ນເລືອດຝອຍ","ເສັ້ນປະສາດ, ສະໝອງ ແລະ ເສັ້ນເລືອດດໍາ"], answer:"ເສັ້ນປະສາດ, ສະໝອງ ແລະ ອອກແອກສັນຫຼັງ"},
-{ question:"ການລ້າງມືມີຈັກຂັ້ນຕອນ?", choices: ["6 ຂັ້ນຕອນ","7 ຂັ້ນຕອນ","8 ຂັ້ນຕອນ","9 ຂັ້ນຕອນ"], answer:"7 ຂັ້ນຕອນ"},
-{ question:"ການລ້ຽງກົບມີຈັກໄລຍະ?", choices: ["2 ໄລຍະ","3 ໄລຍະ","4 ໄລຍະ","5 ໄລຍະ"], answer:"2 ໄລຍະ"},
-{ question:"ການລໍາລຽງນໍ້າຂອງພືດມີຈັກພາກສ່ວນ?", choices: ["2 ພາກສ່ວນ","3 ພາກສ່ວນ","5 ພາກສ່ວນ","6 ພາກສ່ວນ"], answer:"3 ພາກສ່ວນ"},
-{ question:"ການສືບພັນຂອງສັດມີຈັກປະເພດ?", choices: ["3 ປະເພດ","4 ປະເພດ","2 ປະເພດ","5 ປະເພດ"], answer:"2 ປະເພດ"},
-{ question:"ຂໍ້ໃດແມ່ນປະຕິກິລິຍາຂອງການເຜົາໄໝ້?", choices: ["ເຊື້ອໄຟ, ອອກຊີເຈນ ແລະ ພະລັງງານ","ເຊື້ອໄຟ ແລະ ອອກຊີເຈນ","ອອກຊີເຈນ ແລະ ພະລັງງານ","ພະລັງງານ ແລະ ເຊື້ອໄຟ"], answer:"ເຊື້ອໄຟ, ອອກຊີເຈນ ແລະ ພະລັງງານ"},
-{ question:"ປະກົດການສຸລິຍະຄາດເກີດຂຶ້ນໃຊ້ເວລາປະມານຈັກນາທີ?", choices: ["6 ນາທີ","7 ນາທີ","8 ນາທີ","9 ນາທີ"], answer:"7 ນາທີ"},
-{ question:"ຄວາມແຮງແມ່ເຫຼັກທີ່ມີຂົ້ວຄືກັນເມື່ອມາໃກ້ກັນຈະເປັນແນວໃດ?", choices: ["ຍູ້ກັນ","ດຶງດູດກັນ","ບໍ່ດຶງດູດກັນ","ບໍ່ຍູ້ກັນ"], answer:"ຍູ້ກັນ"},
-{ question:"ໂລກເຮົາໃນຊັ້ນບັນຍາກາດປະກອບດ້ວຍໄນໂຕຣເຈນເທົ່າໃດ%?", choices: ["77,08%","78,08%","79,08%","80,08%"], answer:"78,08%"},
-{ question:"ນໍ້າໝູນວຽນຜ່ານພາວະໃດແດ່?", choices: ["ແຂງ ແລະ ອາຍ","ແຂງ ແລະ ແຫຼວ","ແຫຼວ ແລະ ອາຍ","ແຂງ, ແຫຼວ ແລະ ອາຍ"], answer:"ແຂງ, ແຫຼວ ແລະ ອາຍ"},
-{ question:"ເພື່ອຫຼີກເວັ້ນອັນຕະລາຍຈາກລະເບີດບໍ່ທັນແຕກທີ່ຕົກຄ້າງຢູ່ມີຈັກຂໍ້ຫ້າມ?", choices: ["6 ຂໍ້ຫ້າມ","7 ຂໍ້ຫ້າມ","8 ຂໍ້ຫ້າມ","9 ຂໍ້ຫ້າມ"], answer:"7 ຂໍ້ຫ້າມ"},
-{ question:"ພືດທີ່ຖືກແສງແດດນໍາໃຊ້ຂະບວນການໃດ?", choices: ["ສັງເຄາະສີ","ສັງເຄາະແສງ","ສັງເຄາະນໍ້າ","ສັງເຄາະອາກາດ"], answer:"ສັງເຄາະແສງ"},
-{ question:"ປະເທດລາວມີເນື້ອທີ່ທັງໝົດເທົ່າໃດ?", choices: ["236,800 ກິໂລຕາແມັດ","237,800 ກິໂລຕາແມັດ","238,800 ກິໂລຕາແມັດ","239,800 ກິໂລຕາແມັດ"], answer:"236,800 ກິໂລຕາແມັດ"},
-{ question:"ທຸງຊາດລາວມີສີໃດແດ່?", choices: ["ສີຂຽວ, ສີແດງ, ສີຟ້າ","ສີຂາວ, ສີແດງ, ສີຟ້າ","ສີເຫຼືອງ, ສີແດງ, ສີຟ້າ","ສີດໍາ, ສີແດງ, ສີຟ້າ"], answer:"ສີຂາວ, ສີແດງ, ສີຟ້າ"},
-{ question:"ວັນທີ ແລະ ເດືອນໃດແມ່ນວັນຄູແຫ່ງຊາດ?", choices: ["1 ມິຖຸນາ","20 ກໍລະກົດ","7 ຕຸລາ","13 ສິງຫາ"], answer:"7 ຕຸລາ"},
-{ question:"ພວກລ່າເມືອງຂຶ້ນຝຣັ່ງເຂົ້າມາຮຸກຮານລາວທ້າຍສະຕະວັດທີເທົ່າໃດ?", choices: ["ທ້າຍສະຕະວັດທີ 17","ທ້າຍສະຕະວັດທີ 19","ທ້າຍສະຕະວັດທີ 18","ທ້າຍສະຕະວັດທີ 20"], answer:"ທ້າຍສະຕະວັດທີ 19"},
-{ question:"ສາມຊາດອິນດູຈີນມີປະເທດໃດແດ່?", choices: ["ລາວ, ຫວຽດນາມ ແລະ ກໍາປູເຈຍ","ລາວ, ຫວຽດນາມ ແລະ ໄທ","ລາວ, ຫວຽດນາມ ແລະ ຈີນ","ລາວ, ຫວຽດນາມ ແລະ ພະມ້າ"], answer:"ລາວ, ຫວຽດນາມ ແລະ ກໍາປູເຈຍ"},
-{ question:"ວັນສະຖາປານາ ສາທາລະນະລັດ ປະຊາທິປະໄຕ ປະຊາຊົນລາວ ແມ່ນວັນທີ ເດືອນ ປີໃດ?", choices: ["2 ທັນວາ 1975","20 ມັງກອນ 1949","13 ທັນວາ 1920","19 ພຶດສະພາ 1890"], answer:"2 ທັນວາ 1975"},
-{ question:"ນະຄອນຫຼວງວຽງຈັນມີຈັກຕົວເມືອງ?", choices: ["6 ເມືອງ","7 ເມືອງ","8 ເມືອງ","9 ເມືອງ"], answer:"9 ເມືອງ"},
-{ question:"ລາວມີຊາຍແດນຕິດກັບຈັກປະເທດ?", choices: ["4 ປະເທດ","5 ປະເທດ","6 ປະເທດ","7 ປະເທດ"], answer:"5 ປະເທດ"},
-{ question:"ປະເທດຕີມໍເລດເຕ ຕັ້ງຢູ່ເຂດໃດ?", choices: ["ເສັ້ນແວງ","ເສັ້ນສູນສູດ","ເສັ້ນເຄົ້າ","ຂັວນໂລກ"], answer:"ເສັ້ນສູນສູດ"},
-{ question:"ປະເທດລາວເຮົາລວມທັງໝົດມີຈັກແຂວງ?", choices: ["17 ແຂວງ 1 ນະຄອນຫຼວງ","18 ແຂວງ 1 ນະຄອນຫຼວງ","19 ແຂວງ 1 ນະຄອນຫຼວງ","20 ແຂວງ 1 ນະຄອນຫຼວງ"], answer:"17 ແຂວງ 1 ນະຄອນຫຼວງ"},
-{ question:"ວັນສ້າງຕັ້ງເຍົາວະຊົນລາວແມ່ນວັນທີ, ເດືອນ, ປີໃດ?", choices: ["ວັນທີ 2 ເດືອນ ທັນວາ 1955","ວັນທີ 2 ເດືອນ ທັນວາ 1956","ວັນທີ 2 ເດືອນ ທັນວາ 1959","ວັນທີ 2 ເດືອນ ທັນວາ 1975"], answer:"ວັນທີ 2 ເດືອນ ທັນວາ 1955"},
-{ question:"ເພງຊາດລາວແມ່ນໃຜເປັນຜູ້ແຕ່ງ?", choices: ["ທ່ານ ພູມີ ວົງວິຈິດ","ທ່ານ ສະໝານ ວິຍະເກດ","ທ່ານ ສີຊະນະ ສີສານ","ທ່ານ ໝູຮັກ ພູມສະຫວັນ"], answer:"ທ່ານ ສີຊະນະ ສີສານ"},
-{ question:"ຄົນເຮົາຂາດທາດອີອົດຈະເປັນພະຍາດຫຍັງ?", choices: ["ເປັນເປ້ຍ","ເປັນລ່ອຍ","ຄໍເອີມ","ທ້ອງປຸ້ງ"], answer:"ຄໍເອີມ"},
-{ question:"ທາດມູນໃດທີ່ມີຢູ່ໃນເປືອກໂລກຫຼາຍທີ່ສຸດ?", choices: ["ແສງແດດ","ຄວາມມືດ","ອາຍກາກໂບນິກ","ອົກຊີແຊນ"], answer:"ອົກຊີແຊນ"},
-{ question:"ເຊື້ອໂລກເຕຕານົດ ຫຼື ບາດທະຍັກເຂົ້າສູ່ຮ່າງກາຍຄົນເຮົາໄດ້ແນວໃດ?", choices: ["ທາງດັງ","ທາງບາດແຜ","ທາງປາກ","ທາງຮູທະວານ"], answer:"ທາງບາດແຜ"},
-{ question:"ໃນຕອນກາງເວັນຕົ້ນໄມ້ປ່ອຍທາດຫຍັງອອກມາ?", choices: ["ກາກໂບນິກ","ນີໂຕຣແຊນ","ອົກຊີແຊນ","ຮີໂດຣແຊນ"], answer:"ອົກຊີແຊນ"},
-{ question:"ເປັນຫຍັງຈຶ່ງມີກາງເວັນ ແລະ ກາງຄືນ?", choices: ["ຍ້ອນໜ່ວຍໂລກປິ່ນອ້ອມຕົວມັນເອງ","ຍ້ອນການໂຄຈອນຂອງໂລກ","ຍ້ອນແກນຂອງໜ່ວຍໂລກຫງ່ຽງ","ຍ້ອນຕໍາແໜ່ງຂອງດວງອາທິດຢູ່ບ່ອນຕ່າງກັນ"], answer:"ຍ້ອນໜ່ວຍໂລກປິ່ນອ້ອມຕົວມັນເອງ"},
-{ question:"ສາເຫດໃດ ສໍາຄັນທີ່ສຸດເຮັດໃຫ້ປະຊາກອນແຈກຢາຍບໍ່ສະໝໍ່າສະເໝີ?", choices: ["ພູມອາກາດ","ພູມສັນຖານ","ການຊອກວຽກເຮັດງານທໍາ","ການສຶກສາ"], answer:"ພູມສັນຖານ"},
-{ question:"ການເອົາລະອອງເກສອນຜູ້ທີ່ແກ່ຂອງພືດທີ່ມີດອກໄປໃສ່ຍອດເກສອນແມ່ທີ່ກໍາລັງແກ່ ຫຼື ສຸກເຕັມທີ່, ເພິ່ນເອີ້ນຂະບວນການນີ້ວ່າແນວໃດ?", choices: ["ການປະສົມພັນລະອອງເກສອນ","ການປະສົມພັນພືດແບບທໍາມະຊາດ","ການປະສົມພັນພືດແບບບໍ່ມີດອກ","ການປະສົມພັນພືດແບບທົ່ວໄປ"], answer:"ການປະສົມພັນລະອອງເກສອນ"},
-{ question:"ພືດເຕີບໃຫຍ່ໃນຍາມໃດ?", choices: ["ຕອນເຊົ້າ","ຕອນແລງ","ກາງຄືນ","ກາງເວັນ"], answer:"ກາງຄືນ"},
-{ question:"ປະເທດລາວໃນລະດູຝົນໄດ້ຮັບອິດທິພົນຈາກມວນອາກາດໃດ?", choices: ["ມວນອາກາດທະວີບ","ມວນອາກາດສູນສູດ","ມວນອາກາດຊີເບຣີ","ມວນອາກາດມະຫາສະໝຸດ"], answer:"ມວນອາກາດມະຫາສະໝຸດ"},
-{ question:"ໄຂມັນຈາກສັດພາໃຫ້ເກີດພະຍາດຫຍັງ?", choices: ["ຕຸ້ຍ","ເສັ້ນເລືອດຕັນ","ເລືອດຈາງ","ກະດູກອ່ອນ"], answer:"ຕຸ້ຍ"},
-{ question:"ປ່າໄມ້ ນອກຈາກມີຄວາມສໍາຄັນດ້ານເສດຖະກິດແລ້ວ ຍັງມີຄວາມສໍາຄັນຕໍ່ການດໍາລົງຊີວິດ ຂອງປະຊາຊົນລາວດ້ານໃດຫຼາຍທີ່ສຸດ?", choices: ["ເປັນແຫຼ່ງອາຫານ","ເປັນແຫຼ່ງທ່ອງທ່ຽວ","ເປັນແຫຼ່ງຜະລິດອົກຊີແຊນ","ເປັນແຫຼ່ງສະໜອງຢາພື້ນເມືອງ"], answer:"ເປັນແຫຼ່ງທ່ອງທ່ຽວ"},
-{ question:"ແມ່ນໍ້າໃດແດ່ ທີ່ເກີດຈາກພູພຽງຊຽງຂວາງ?", choices: ["ນໍ້າງື່ມ, ນໍ້າງຽບ, ນໍ້າຊັນ, ນໍ້າເນີນ, ນໍ້າມັດ ແລະ ນໍ້າເທີນ","ນໍ້າງື່ມ, ນໍ້າງຽບ, ນໍ້າຊັນ, ນໍ້າເນີນ, ນໍ້າມັດ ແລະ ນໍ້າໂມ້","ນໍ້າງື່ມ, ນໍ້າງຽບ, ນໍ້າຊັນ, ນໍ້າເນີນ, ນໍ້າມັດ ແລະ ນໍ້າກະດິງ","ນໍ້າງື່ມ, ນໍ້າງຽບ, ນໍ້າຊັນ, ນໍ້າເນີນ, ນໍ້າມັດ ແລະ ນໍ້າອູ"], answer:"ນໍ້າງື່ມ, ນໍ້າງຽບ, ນໍ້າຊັນ, ນໍ້າເນີນ, ນໍ້າມັດ ແລະ ນໍ້າໂມ້"},
-{ question:"ຢູ່ໃນໂລກມີຈັກທະວີບ ແລະ ມີມະຫາສະໝຸດຈັກແຫ່ງ?", choices: ["3 ທະວີບ ແລະ ມະຫາສະໝຸດ 4 ແຫ່ງ","4 ທະວີບ ແລະ ມະຫາສະໝຸດ 4 ແຫ່ງ","5 ທະວີບ ແລະ ມະຫາສະໝຸດ 4 ແຫ່ງ","6 ທະວີບ ແລະ ມະຫາສະໝຸດ 4 ແຫ່ງ"], answer:"6 ທະວີບ ແລະ ມະຫາສະໝຸດ 4 ແຫ່ງ"},
-{ question:"ເສັ້ນທາງໃດແມ່ນທາງລະດັບຊາດ?", choices: ["ເສັ້ນທາງເລກທີ 10","ເສັ້ນທາງເລກທີ 11","ເສັ້ນທາງເລກທີ 12","ເສັ້ນທາງເລກທີ 13"], answer:"ເສັ້ນທາງເລກທີ 13"},
-{ question:"ສະໄໝອານາຈັກລາວລ້ານຊ້າງຈະເລີນຮຸ່ງເຮືອງແມ່ນກະສັດອົງໃດປົກຄອງ?", choices: ["ເຈົ້າຟ້າງຸ່ມ","ເຈົ້າໄຊຍະເສດຖາທິລາດ","ເຈົ້າອານຸວົງ","ເຈົ້າສຸລິຍະວົງສາ"], answer:"ເຈົ້າສຸລິຍະວົງສາ"},
-{ question:"ລູກດິ່ງໃຊ້ໄວ້ເຮັດຫຍັງ?", choices: ["ວັດແທກລວງນອນ","ວັດແທກລວງຕັ້ງ","ວັດແທກມຸມ","ວັດແທກຈອມ"], answer:"ວັດແທກລວງຕັ້ງ"},
-{ question:"ປະທານປະເທດລາວເຮົາຄົນປັດຈຸບັນຊື່ ແລະ ນາມສະກຸນວ່າແນວໃດ?", choices: ["ທ່ານ ຈຸມມະລີ ໄຊຍະສອນ","ທ່ານ ຄໍາພັນ ວິພາວັນ","ທ່ານ ນາງ ປານີ ຢາທໍ່ຕູ້","ທ່ານ ທອງລຸນ ສີສຸລິດ"], answer:"ທ່ານ ທອງລຸນ ສີສຸລິດ"},
-{ question:"ຊັບພະຍາກອນໃຕ້ດິນຂອງລາວມີປະເພດໃດແດ່?", choices: ["ພະລັງງານ, ໂລຫະ, ວັດຖຸກໍ່ສ້າງ ແລະ ອະໂລຫະ","ພະລັງງານ, ຖ່ານຫີນ, ນໍ້າມັນເຊື້ອໄຟ ແລະ ອະໂລຫະ","ພະລັງງານ, ໂລຫະ, ກາສທໍາມະຊາດ ແລະ ອະໂລຫະ","ພະລັງງານ, ວັດຖຸກໍ່ສ້າງ, ແຮ່ທາດ ແລະ ອະໂລຫະ"], answer:"ພະລັງງານ, ໂລຫະ, ວັດຖຸກໍ່ສ້າງ ແລະ ອະໂລຫະ"},
-{ question:"ສີ່ທັນສະໄໝໃຊ້ເຂົ້າໃນການກະສິກໍາມີຫຍັງແດ່?", choices: ["ຊົນລະປະທານ, ໄຟຟ້າ, ດິນ ແລະ ເຄມີ","ຊົນລະປະທານ, ໄຟຟ້າ, ເຄມີ ແລະ ກົນຈັກ","ຊົນລະປະທານ, ໄຟຟ້າ ແລະ ກົນຈັກ","ຊົນລະປະທານ, ໄຟຟ້າ-ນໍ້າປະປາ, ຊີວະພາບ ແລະ ກົນຈັກ"], answer:"ຊົນລະປະທານ, ໄຟຟ້າ, ເຄມີ ແລະ ກົນຈັກ"},
-{ question:"ຫັດຖະກໍາທີ່ເປັນມູນເຊື້ອຂອງປະຊາຊົນລາວມີຂະແໜງໃດແດ່?", choices: ["ຕໍ່າແຜ່ນ, ຈັກສານ, ຕີເຫຼັກ ແລະ ປັ້ນດິນເຜົາ","ຕໍ່າແຜ່ນ, ຈັກສານ, ຕີເຫຼັກ ແລະ ແກະສະຫຼັກ","ຕໍ່າແຜ່ນ, ຈັກສານ, ຕີເຫຼັກ, ສິລະປະ, ປັ້ນດິນເຜົາ ແລະ ຕົ້ມກັ່ນ","ຕໍ່າແຜ່ນ, ຈັກສານ, ຕີເຫຼັກ, ແກະສະຫຼັກ, ປັ້ນດິນເຜົາ ແລະ ປຸງແຕ່ງ"], answer:"ຕໍ່າແຜ່ນ, ຈັກສານ, ຕີເຫຼັກ, ສິລະປະ, ປັ້ນດິນເຜົາ ແລະ ຕົ້ມກັ່ນ"},
-{ question:"ຣິກເຕີ Richter ແມ່ນຫົວໜ່ວຍວັດແທກຫຍັງ?", choices: ["ວັດແທກຄວາມຮ້ອນ","ວັດແທກອາກາດ","ວັດແທກແຮງດັນຂອງໂລກ","ວັດແທກແຜ່ນດິນໄຫວ"], answer:"ວັດແທກແຜ່ນດິນໄຫວ"},
-{ question:"ໜ່ວຍໂລກປິ່ນອ້ອມຕົວມັນເອງໃຊ້ເວລາ ຈັກວັນ ແລະ ຈັກຊົ່ວໂມງ?", choices: ["365 ວັນ ກັບ 5 ຊົ່ວໂມງ","365 ວັນ ກັບ 6 ຊົ່ວໂມງ","365 ວັນ ກັບ 7 ຊົ່ວໂມງ","365 ວັນ ກັບ 8 ຊົ່ວໂມງ"], answer:"365 ວັນ ກັບ 6 ຊົ່ວໂມງ"},
-{ question:"ການໃຊ້ແວ່ນແຍງໂຕເອງແມ່ນການໃຊ້ຫຼັກການໃດ?", choices: ["ການກັບແສງ","ການສະທ້ອນຄືນ","ການສະທ້ອນແສງ","ການເຄື່ອນທີ່ຊື່ຂອງແສງ"], answer:"ການສະທ້ອນແສງ"},
-{ question:"ແມ່ນໍ້າຂອງມີຕົ້ນກໍາເນີດມາຈາກໃສ?", choices: ["ພູເບ້ຍ","ພູຫິມາໄລ","ພູຕີເບດ","ພູຫຼວງ"], answer:"ພູຕີເບດ"},
-{ question:"ສາຍພູຫຼວງເປັນຊາຍແດນຂັ້ນລະຫວ່າງລາວ ກັບ ປະເທດໃດ?", choices: ["ປະເທດລາວ ກັບ ປະເທດຈີນ","ປະເທດລາວ ກັບ ປະເທດມຽນມາ","ປະເທດລາວ ກັບ ປະເທດຫວຽດນາມ","ປະເທດລາວ ກັບ ປະເທດກໍາປູເຈຍ"], answer:"ປະເທດລາວ ກັບ ປະເທດຫວຽດນາມ"},
-{ question:"ວັນສ້າງຕັ້ງພັກປະຊາຊົນປະຕິວັດລາວແມ່ນວັນທີ ເດືອນ ປີໃດ?", choices: ["12 ຕຸລາ 1945","22 ມີນາ 1955","20 ມັງກອນ 1949","2 ທັນວາ 1975"], answer:"22 ມີນາ 1955"},
-{ question:"ຄົນເຮົາມີແຂ້ວນໍ້ານົມທັງໝົດຈັກເຫຼັ້ມ?", choices: ["10 ເຫຼັ້ມ","20 ເຫຼັ້ມ","30 ເຫຼັ້ມ","40 ເຫຼັ້ມ"], answer:"20 ເຫຼັ້ມ"},
-{ question:"ທາດຄໍາ ເປື່ອຍຢູ່ອຸນຫະພູມຈັກອົງສາ?", choices: ["1064  ໍC","1065  ໍC","1066  ໍC","1067  ໍC"], answer:"1064  ໍC"},
-{ question:"ທະວີບໃດທີ່ໃຫຍ່ສຸດໃນໂລກ?", choices: ["ທະວີບເອີລົບ","ທະວີບອາຟຣິກາ","ທະວີບເອີຣົບ","ທະວີບອາຊີ"], answer:"ທະວີບອາຊີ"},
-{ question:"ເວລາອ່ານຫຼືຂຽນໜັງສືໃນບ່ອນທີ່ມີແສງສະຫວ່າງພຽງພໍຄວນໃຫ້ປຶ້ມຫ່າງຈາກຕາປະມານຈັກຊັງຕີແມັດ?", choices: ["20 ຊັງຕີແມັດ","30 ຊັງຕີແມັດ","40 ຊັງຕີແມັດ","50 ຊັງຕີແມັດ"], answer:"30 ຊັງຕີແມັດ"},
-{ question:"ນັກຮຽນລຸ່ນອ້າຍຄວນເປັນແບບຢ່າງແນວໃດ?", choices: ["ໄປໂຮງຮຽນໃຫ້ທັນເວລາ","ບໍ່ຕັ້ງໃຈຮໍ່າຮຽນ","ລົມກັນໃນເວລາຮຽນ","ບໍ່ມັກແກ້ວຽກບ້ານ"], answer:"ໄປໂຮງຮຽນໃຫ້ທັນເວລາ"},
-{ question:"ບົດເລື່ອງ(ສ່ອງສຽວ) ທ້າວສົມຈິດ ແລະ ທ້າວວິລະກອນເປັນຄົນແນວໃດ?", choices: ["ມັກຂາດຮຽນ","ບໍ່ຕັ້ງໃຈຮໍ່າຮຽນ","ດຸໝັ່ນ ຕັ້ງໃຈຮໍ່າຮຽນ","ມັກລົມກັນ"], answer:"ດຸໝັ່ນ ຕັ້ງໃຈຮໍ່າຮຽນ"},
-{ question:"ຂໍ້ໃດທີ່ສະແດງເຖິງຄວາມຮັບຜິດຊອບ?", choices: ["ເຮັດວຽກດ້ວຍຄວາມກຽດຄ້ານ","ເຮັດຜິດແລ້ວຕ້ອງກ້າຮັບຜິດ ແລະ ປ່ຽນແປງ","ເຮັດຜິດແຕ່ໂຍນໃຫ້ຄົນອື່ນຮັບຜິດຊອບ","ເຮັດວຽກຜິດແຕ່ບໍ່ຮັບຜິດຊອບ"], answer:"ເຮັດຜິດແລ້ວຕ້ອງກ້າຮັບຜິດ ແລະ ປ່ຽນແປງ"},
-{ question:"ການໃຫ້ກຽດແມ່ຍິງພວກເຮົາຄວນເຮັດແນວໃດ?", choices: ["ເຄົາລົບນັບຖື","ໃຊ້ຄວາມຮຸນແຮງ","ໃຊ້ຄໍາເວົ້າບໍ່ສຸພາບ","ບໍ່ເຄົາລົບນັບຖື"], answer:"ເຄົາລົບນັບຖື"},
-{ question:"ຂໍ້ໃດທີ່ສະແດງເຖິງຄວາມເປັນເພື່ອນບໍ່ດີ?", choices: ["ແບ່ງປັນສິ່ງຂອງ","ບໍ່ຊ່ວຍ ເວລາຍົກເຄື່ອງໜັກ","ຕັກເຕືອນ ເວລາເຮັດຜິດ","ໄປຢ້ຽມຢາມເວລາບໍ່ສະບາຍ"], answer:"ບໍ່ຊ່ວຍ ເວລາຍົກເຄື່ອງໜັກ"},
-{ question:"ການປົກປັກຮັກສາທໍາມະຊາດແມ່ນໜ້າຂອງໃຜ?", choices: ["ກະຊວງກະສິກໍາ","ໜ້າທີ່ຂອງໝົດທຸກຄົນ","ນັກຮຽນຄົນດຽວ","ພໍ່, ແມ່ທຸກຄົນ"], answer:"ໜ້າທີ່ຂອງໝົດທຸກຄົນ"},
-{ question:"ກອງທັບລາວອິດສະຫຼະສ້າງຕັ້ງຂຶ້ນວັນທີ, ເດືອນ, ປີໃດ?", choices: ["20 ມັງກອນ 1946","20 ມັງກອນ 1947","20 ມັງກອນ 1948","20 ມັງກອນ 1949"], answer:"20 ມັງກອນ 1949"},
-{ question:"ນໍ້າຄົງຕົວໃນຈັກພາວະ?", choices: ["3 ພາວະ","4 ພາວະ","5 ພາວະ","6 ພາວະ"], answer:"3 ພາວະ"},
-{ question:"ນໍ້າໝາກນາວທີ່ມີລົດຊາດສົ້ມ(ອາຊິດ) ກັບຕົວຊີ້ວັດຈະກາຍເປັນສີຫຍັງ?", choices: ["ສີແດງ","ສີຂາວ","ສີບົວ","ສີຟ້າ"], answer:"ສີບົວ"},
-{ question:"ອຸປະລາຄາມີຈັກປະກົດການທີ່ເກີດຂຶ້ນກັບດວງອາທິດ ແລະ ດວງຈັນ?", choices: ["ສອງປະກົດການ","ສາມປະກົດການ","ສີ່ປະກົດການ","ຫ້າປະກົດການ"], answer:"ສອງປະກົດການ"},
-{ question:"ຄວາມແຮງແມ່ນຫຍັງ?", choices: ["ການລົ້ມ","ການແລ່ນ","ການຢືນ","ການຍູ້ ຫຼື ການດຶງ"], answer:"ການຍູ້ ຫຼື ການດຶງ"},
-{ question:"ແມ່ເຫຼັກມີຄວາມແຮງຈັກຂົ້ວ?", choices: ["ສອງຂົ້ວ","ສາມຂົ້ວ","ສີ່ຂົ້ວ","ຫ້າຂົ້ວ"], answer:"ສອງຂົ້ວ"},
-{ question:"ການຊ່ວຍເຫຼືອກັນໃນສັງຄົມສະແດງໃຫ້ເຫັນດ້ານໃດ?", choices: ["ອິດສາ","ບໍ່ໃຫ້ກຽດ","ເອົາປຽບຜູ້ອື່ນ","ຊ່ວຍເຫຼືອ"], answer:"ຊ່ວຍເຫຼືອ"},
-{ question:"ເມື່ອພົບເຫັນຜູ້ທີ່ລໍາບາກພວກເຮົາຄວນຊ່ວຍເຫຼືອແນວໃດ?", choices: ["ຊ່ວຍເຫຼືອ ດ້ວຍຄວາມຈິງໃຈ","ບໍ່ພໍໃຈ","ບໍ່ໃຫ້ກຽດ","ຊ່ວຍເຫຼືອ"], answer:"ຊ່ວຍເຫຼືອ ດ້ວຍຄວາມຈິງໃຈ"},
-{ question:"ຄວນເລືອກວິທີແກ້ໄຂແບບໃດດີທີ່ສຸດເມື່ອຕົນເອງບໍ່ໄດ້ແກ້ບົດເຝິກຫັດ?", choices: ["ເວົ້າຄວາມຈິງກັບຄູວ່ານ້ອງໄປຫຼິ້ນລືມແກ້ບົດເຝິກຫັດ","ຮັບຜິດຊອບພ້ອມທັງສັນຍາກັບຄູວ່າຈະແກ້ບົດເຝິກຫັດຄືນ","ຢືມປື້ມຂອງໝູ່ໃຫ້ຄູເບິ່ງ","ຕົວະຄູວ່ານ້ອງເຮັດແລ້ວແຕ່ລືມຢູ່ເຮືອນ"], answer:"ຮັບຜິດຊອບພ້ອມທັງສັນຍາກັບຄູວ່າຈະແກ້ບົດເຝິກຫັດຄືນ"},
-{ question:"ແມ່ນໍ້າຂອງໄຫຼຜ່ານຈັກປະເທດ?", choices: ["5 ປະເທດ","6 ປະເທດ","7 ປະເທດ","8 ປະເທດ"], answer:"5 ປະເທດ"},
-{ question:"ການປູກຝັງຢູ່ລາວມີຈັກຂະແໜງການຕົ້ນຕໍ?", choices: ["3 ຂະແໜງການຕົ້ນຕໍ","4 ຂະແໜງການຕົ້ນຕໍ","5 ຂະແໜງການຕົ້ນຕໍ","6 ຂະແໜງການຕົ້ນຕໍ"], answer:"3 ຂະແໜງການຕົ້ນຕໍ"},
-{ question:"ຂະບວນການລຸກຮື້ຂຶ້ນຍຶດອໍານາດຢູ່ລາວໃນເດືອນ, ປີໃດ? ໄດ້ຮັບໄຊຊະນະ?", choices: ["ເດືອນ 7 ປີ 1944","ເດືອນ 8 ປີ 1945","ເດືອນ 9 ປີ 1946","ເດືອນ 10 ປີ 1947"], answer:"ເດືອນ 8 ປີ 1945"},
-{ question:"ເນື້ອທີ່ຂອງໜ່ວຍໂລກມີປະມານເທົ່າໃດ?", choices: ["570 000 000 km2","580 000 000 km2","590 000 000 km2","510 000 000 km2"], answer:"510 000 000 km2"},
-{ question:"ໜ່ວຍໂລກປິ່ນອ້ອມຕົວມັນເອງໜຶ່ງຮອບໃຊ້ເວລາເທົ່າໃດ?", choices: ["23 ຊົ່ວໂມງ","24 ຊົ່ວໂມງ","25 ຊົ່ວໂມງ","26 ຊົ່ວໂມງ"], answer:"24 ຊົ່ວໂມງ"},
-{ question:"ຂໍ້ໃດແມ່ນການປົກປ້ອງສິດທິເດັກຈາກການລະເມີດ?", choices: ["ການປ້ອຍດ່າ ແລະ ທຳຮ້າຍຮ່າງກາຍ","ການບອກສອນຂອງພໍ່ແມ່ເຮັດວຽກໃນເຮືອນ","ການໃຫ້ຄໍາປຶກສາຂອງເພື່ອນໃນດ້ານການຮຽນ","ການອົບຮົມສັ່ງສອນຂອງຄູໃຫ້ເປັນຄົນດີ"], answer:"ການປ້ອຍດ່າ ແລະ ທຳຮ້າຍຮ່າງກາຍ"},
-{ question:"ຖ້າຖືກລະເມີດສິດໃນການປົກປ້ອງເດັກຈະເປັນແນວໃດ?", choices: ["ເດັກຈະໄດ້ພົວພັນພົບປະສ້າງສັນກັບເພື່ອນ","ເດັກມີຄວາມຊຶມເສົ້າ, ຢ້ານກົວບໍ່ກ້າສະແດງອອກ","ເດັກມີຄວາມມ່ວນຊື່ນດ້ວຍຄວາມພໍໃຈ","ເດັກມີຄວາມສາມັກຄີຮັກແພງເຊິ່ງກັນ ແລະ ກັນ"], answer:"ເດັກມີຄວາມຊຶມເສົ້າ, ຢ້ານກົວບໍ່ກ້າສະແດງອອກ"},
-{ question:"ຖ້າເດັກໄດ້ຮັບການປົກປ້ອງຈະເປັນແນວໃດ?", choices: ["ແນວຄິດຈິດໃຈຂອງເດັກມີຄວາມກັງວົນ","ເດັກນ້ອຍຈະບໍ່ຖືກຈຳແນກ ແລະ ບໍ່ຖືກປ່ອຍປະລະເລີຍ","ການເຂົ້າຮ່ວມຂອງເດັກໃນກິດຈະກຳຕ່າງໆໜ້ອຍລົງ","ເດັກຕ້ອງເພີ່ມຄວາມລະມັດລະວັງຫຼາຍຂຶ້ນ"], answer:"ເດັກນ້ອຍຈະບໍ່ຖືກຈຳແນກ ແລະ ບໍ່ຖືກປ່ອຍປະລະເລີຍ"},
-{ question:"ພຶດຕິກຳໃດທີ່ເປັນການໃຊ້ວຽກເດັກໄປໃນທາງທີ່ບໍ່ເໝາະສົມ?", choices: ["ການໃຊ້ເດັກສະແດງຄວາມສາມາດຂອງຕົນເອງ","ການໃຊ້ເດັກເຂົ້າແຂ່ງຂັນຕອບຄໍາຖາມວິທະຍາສາດ","ການໃຊ້ເດັກໂຄສະນາຜະລິດຕະພັນທ້ອງຖິ່ນ","ການໃຊ້ເດັກໄປຊື້ຢາສູບ,ເຫຼົ້າ ຫຼື ເບຍ ຕາມຮ້ານ"], answer:"ການໃຊ້ເດັກໄປຊື້ຢາສູບ,ເຫຼົ້າ ຫຼື ເບຍ ຕາມຮ້ານ"},
-{ question:"ຖ້າຜູ້ໃດລະເມີດສິດທິໃນການປົກປ້ອງຂອງເດັກ ການຈັດຕັ້ງຄວນເຮັດແນວໃດ?", choices: ["ສົມຮູ້ຮ່ວມຄິດ ແລະ ປະຕິບັດຕາມ","ເອີ້ນຜູ້ກ່ຽວມາສອບຖາມ ແລະ ຍ້ອງຍໍ","ເອີ້ນຜູ້ກ່ຽວມາສຶກສາອົບຮົມ ຫຼືປະຕິບັດວິໄນ","ປິດບັງການກະທຳຂອງຜູ້ລະເມີດສິດ"], answer:"ເອີ້ນຜູ້ກ່ຽວມາສຶກສາອົບຮົມ ຫຼືປະຕິບັດວິໄນ"},
-{ question:"ລັດຖະບານມີພັນທະໃນການປົກປ້ອງເດັກນ້ອຍແນວໃດ?", choices: ["ລັດຖະບານບໍ່ຊ່ວຍເຫຼືອເດັກນ້ອຍທີ່ບໍ່ມີສິ່ງແວດລ້ອມດ້ານຄອບຄົວ","ລັດຖະບານບໍ່ເຫັນຄວາມສຳຄັນແກ່ເດັກນ້ອຍ","ລັດຖະບານບໍ່ປົກປ້ອງເດັກນ້ອຍ","ລັດປົກປ້ອງເປັນພິເສດໃຫ້ແກ່ເດັກນ້ອຍທີ່ບໍ່ມີສິ່ງແວດລ້ອມດ້ານຄອບຄົວ"], answer:"ລັດປົກປ້ອງເປັນພິເສດໃຫ້ແກ່ເດັກນ້ອຍທີ່ບໍ່ມີສິ່ງແວດລ້ອມດ້ານຄອບຄົວ"},
-{ question:"ຖ້າມີບຸກຄົນລະເມີດສິດທິໃນການປົກປ້ອງເດັກການຈັດຕັ້ງຄວນເຮັດແນວໃດ?", choices: ["ສຶກສາອົບຮົມ ຫຼື ປະຕິບັດວິໄນຕໍ່ຜູ້ກະທໍາຜິດ","ຕິດຕາມ ຫຼື ປົກປ້ອງຜູ້ກະທຳຜິດ","ຊ່ວຍເຫຼືອ ຫຼື ເປີດຊ່ອງທາງໃຫ້ຜູ້ກະທຳຜິດ","ເມີນເສີຍບໍ່ລາຍງານຕໍ່ການຈັດຕັ້ງ"], answer:"ສຶກສາອົບຮົມ ຫຼື ປະຕິບັດວິໄນຕໍ່ຜູ້ກະທໍາຜິດ"},
-{ question:"ເພື່ອບໍ່ໃຫ້ມີການລະເມີດສິດທິເດັກ ລັດຖະບານຕ້ອງປົກປ້ອງເດັກແນວໃດ?", choices: ["ສ້າງຊ່ອງທາງດ້ານສັງຄົມທີ່ສອດຄ່ອງເພື່ອປ້ອງກັນຈາກການທາລຸນ","ຫາແນວທາງທີ່ບໍ່ເໝາະສົມໃຫ້ແກ່ສັງຄົມ","ບໍ່ປ້ອງກັນຕໍ່ເດັກທຸກຮູບແບບ","ເຫັນການລະເມີດສິດທິເດັກເປັນເລື່ອງປົກກະຕິ"], answer:"ສ້າງຊ່ອງທາງດ້ານສັງຄົມທີ່ສອດຄ່ອງເພື່ອປ້ອງກັນຈາກການທາລຸນ"},
-{ question:"ເປັນຫຍັງພໍ່ແມ່ຈຶ່ງສຶກສາອົບຮົມລູກ?", choices: ["ເພື່ອໃຫ້ລູກເປັນຄົນດີ, ມີມາລະຍາດດີ","ເພື່ອໃຫ້ລູກມີຄວາມທໍ້ຖອຍໃຈ","ເພື່ອໃຫ້ລູກມີຄວາມຫງ່ວມເຫງົາ","ເພື່ອໃຫ້ລູກລໍາບາກ"], answer:"ເພື່ອໃຫ້ລູກເປັນຄົນດີ, ມີມາລະຍາດດີ"},
-{ question:"ຖ້າເດັກຖືກລະເມີດສິດໃນການປົກປ້ອງຈິດໃຈຈະເປັນແນວໃດ?", choices: ["ມີຄວາມເບີກບານມ່ວນຊື່ນ","ມີຄວາມກ້າຫານໃນການສະແດງອອກ","ມີຄວາມກັງວົນ, ຫງ່ວມເຫງົາ, ຢ້ານກົວ","ມີຄວາມສະຫງົບ ແລະ ອົບອຸ່ນ"], answer:"ມີຄວາມກັງວົນ, ຫງ່ວມເຫງົາ, ຢ້ານກົວ"},
-{ question:"ຂໍ້ໃດທີ່ສະແດງເຖິງຄວາມຮູ້ບຸນຄຸນຕໍ່ ປູ່, ຍ່າ, ຕາ, ນາຍ?", choices: ["ເວົ້າສຽງແຂງກະດ້າງ","ຄວາມແຈ່ມໃສ","ເບິ່ງເພິ່ນເວລາເຈັບເປັນ","ເວົ້າສຽງດັງ"], answer:"ເບິ່ງເພິ່ນເວລາເຈັບເປັນ"},
-{ question:"ຂໍ້ໃດລຸ່ມນີ້ສະແດງເຖິງການເປັນເພື່ອນທີ່ດີ?", choices: ["ກ່າຍບົດຮຽນ ແລະ ແກ້ບົດເຝິກຫັດໃຫ້ໝູ່","ຮັກແພງສາມັກຄີຊ່ວຍເຫຼືອກັນດ້ວຍຄວາມຈິງໃຈ","ອິດສາບັງບຽດ, ສັດຊື່ຕໍ່ໝູ່ເພື່ອນ","ເຫັນໝູ່ອອກແຮງງານໂຕເອງເບິ່ງເສີຍ"], answer:"ຮັກແພງສາມັກຄີຊ່ວຍເຫຼືອກັນດ້ວຍຄວາມຈິງໃຈ"},
-{ question:"ອະໄວຍະວະໃດທີ່ຟອກເລືອດດໍາໃຫ້ກາຍເປັນເລືອດແດງ?", choices: ["ປອດ","ຕັບ","ຫົວໃຈ","ໝາກໄຂ່ຫຼັງ"], answer:"ປອດ"},
-{ question:"ການເກີດໃໝ່ຂອງສິ່ງທີ່ມີຊີວິດທີ່ຍັງຮັກສາລັກສະນະພັນຂອງ ພໍ່, ແມ່ ເອີ້ນວ່າຫຍັງ?", choices: ["ການຂະຫຍາຍພັນ","ການເລືອກ ພໍ່, ແມ່ພັນ","ການປັບປຸງພັນ","ການສືບພັນ"], answer:"ການສືບພັນ"},
-{ question:"ຂໍ້ໃດແມ່ນສັດທີ່ມີກະດູກສັນຫຼັງທັງໝົດ?", choices: ["ງົວ, ຄວາຍ, ບົ້ງ","ງົວ, ຄວາຍ, ປູ","ງົວ, ຄວາຍ, ຊ້າງ","ງົວ, ປີງ, ຫອຍ"], answer:"ງົວ, ຄວາຍ, ຊ້າງ"},
-{ question:"ທາດເຄມີປະເພດໃດທີ່ຈັດເຂົ້າໃນຈໍາພວກບໍລິໂພກ?", choices: ["ນໍ້າຢາລ້າງຈານ","ນໍ້າອັດລົມ","ນໍ້າຫອມ","ນໍ້າມັນແອດຊັງ"], answer:"ນໍ້າອັດລົມ"},
+        { question: "ຂໍ້ໃດທີ່ສະແດງເຖິງຄວາມຮູ້ບຸນຄຸນຕໍ່ ປູ່, ຍ່າ, ຕາ, ນາຍ? ", choices: ["ເວົ້າສຽງແຂງກະດ້າງ", "ຄວາມແຈ່ມໃສ", "ເບິ່ງເພິ່ນເວລາເຈັບເປັນ", "ເວົ້າສຽງດັງ "], answer: "ເບິ່ງເພິ່ນເວລາເຈັບເປັນ" },
       ]
     };
 
@@ -1474,11 +1313,44 @@
     let currentWrongReportList = [];
     let currentWrongReportIndex = 0;
     let wrongDetailMetaLabel = '';
+    let wrongDetailSubjectKey = 'lao';
     let adminSelectedStudentId = 1;
     let adminActiveSubjectTab = 'lao';
-    let adminViewMode = 'student'; // 'student' | 'rank-wrong' | 'rank-correct'
+    let adminViewMode = 'student';
+    let fullReportSubjectTab = 'lao';
+    let previousScreenId = 'screen-home';
     let adminStudentsCache = null;
     let adminQuestionStatsCache = null;
+
+    let publicRankingMode = 'most-correct';
+    let publicRankingSubject = 'lao';
+
+    let presenceMapCache = {};
+    let selectedMirrorKey = null;
+    let mirrorHeartbeatTimer = null;
+    let lastOnlineListSignature = '';
+    let lastMirrorSignature = '';
+
+    function detectMobileDevice() {
+      const ua = navigator.userAgent || '';
+      const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
+      const isSmallScreen = typeof window !== 'undefined' && window.innerWidth <= 768;
+      const hasTouch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1;
+      return Boolean(isMobileUA || (isSmallScreen && hasTouch));
+    }
+
+    function stableOnlineSort(a, b) {
+      if (a.isAdmin && !b.isAdmin) return -1;
+      if (!a.isAdmin && b.isAdmin) return 1;
+      const numA = Number(a.userId);
+      const numB = Number(b.userId);
+      const isNumA = Number.isInteger(numA) && numA >= 1 && numA <= 17;
+      const isNumB = Number.isInteger(numB) && numB >= 1 && numB <= 17;
+      if (isNumA && isNumB) return numA - numB;
+      if (isNumA && !isNumB) return -1;
+      if (!isNumA && isNumB) return 1;
+      return String(a.key || '').localeCompare(String(b.key || ''));
+    }
 
     function escapeHtml(value) {
       return String(value).replace(/[&<>"']/g, ch => ({
@@ -1515,18 +1387,38 @@
       return 'c_' + (hash >>> 0).toString(16);
     }
 
-    function getWrongCountForChoice(row, choice) {
-      const countsMap = row && row.wrongChoiceCounts && typeof row.wrongChoiceCounts === 'object'
+    function getChoiceCount(row, choice) {
+      const cKey = choiceKey(choice);
+      if (row && row.choiceCounts && typeof row.choiceCounts === 'object' && row.choiceCounts[cKey] !== undefined) {
+        return Number(row.choiceCounts[cKey] || 0);
+      }
+      const isCorrect = row && valuesMatch(choice, row.correctAnswer);
+      if (isCorrect) {
+        return Number((row && row.correctCount) || 0);
+      }
+      const countsMap = (row && row.wrongChoiceCounts && typeof row.wrongChoiceCounts === 'object')
         ? row.wrongChoiceCounts
         : {};
-      const key = choiceKey(choice);
-      if (countsMap[key] !== undefined) {
-        return Number(countsMap[key] || 0);
+      if (countsMap[cKey] !== undefined) {
+        return Number(countsMap[cKey] || 0);
       }
-      if (row && row.lastWrongAnswer !== undefined && valuesMatch(row.lastWrongAnswer, choice) && !valuesMatch(choice, row.correctAnswer)) {
+      if (row && row.lastWrongAnswer !== undefined && valuesMatch(row.lastWrongAnswer, choice)) {
         return Number(row.count || 1);
       }
       return 0;
+    }
+
+    function getRespondentEntries(mapObj) {
+      if (!mapObj || typeof mapObj !== 'object') return [];
+      return Object.entries(mapObj)
+        .map(([uid, info]) => {
+          const idNum = Number(String(uid).replace(/^id_/, ''));
+          const name = (info && info.name) || STUDENTS[idNum] || uid;
+          const count = typeof info === 'number' ? info : Number((info && info.count) || 1);
+          return { uid, idNum, name, count };
+        })
+        .filter(item => item.count > 0)
+        .sort((a, b) => (b.count - a.count) || (a.idNum - b.idNum));
     }
 
     function highlightJson(jsonText) {
@@ -1613,13 +1505,103 @@
       return 'q_' + (hash >>> 0).toString(16);
     }
 
+    // Broadcast live screen & user state across all devices (mobile & desktop)
+    async function publishPresenceSnapshot() {
+      try {
+        if (typeof document !== 'undefined' && document.hidden) return;
+        const screenId = window.app ? window.app.getCurrentVisibleScreenId() : 'screen-home';
+        const qItem = (screenId === 'screen-quiz' && Array.isArray(quizQuestions) && quizQuestions[currentQIndex])
+          ? quizQuestions[currentQIndex]
+          : null;
+
+        const payload = {
+          sessionKey: SESSION_KEY,
+          userId: currentUser ? currentUser.id : 'unauthenticated',
+          userName: currentUser ? currentUser.name : 'ຜູ້ເຂົ້າຊົມ (ຍັງບໍ່ໄດ້ລົງຊື່)',
+          isAdmin: !!(currentUser && currentUser.isAdmin),
+          isGuest: !!(currentUser && currentUser.isGuest),
+          isMobile: detectMobileDevice(),
+          viewportWidth: typeof window !== 'undefined' ? window.innerWidth : 0,
+          userLevels: { ...userLevels },
+          screenId,
+          activeSubject: activeSubject || null,
+          activeLeaderboardTab: activeLeaderboardTab || 'lao',
+          currentQIndex: screenId === 'screen-quiz' ? currentQIndex : null,
+          secondsLeft: screenId === 'screen-quiz' ? secondsLeft : null,
+          selectedAnswer: screenId === 'screen-quiz' ? (userAnswers[currentQIndex] ?? null) : null,
+          answeredCount: screenId === 'screen-quiz' ? userAnswers.filter(a => a !== null).length : null,
+          questionText: qItem ? qItem.question : null,
+          choices: qItem ? qItem.choices : null,
+          lastActiveAt: Date.now()
+        };
+
+        await set(ref(db, `livePresence/${SESSION_KEY}`), payload);
+      } catch (e) {
+        // Ignore transient network errors
+      }
+    }
+
+    function startPresenceSubscription() {
+      publishPresenceSnapshot();
+      clearInterval(mirrorHeartbeatTimer);
+      mirrorHeartbeatTimer = setInterval(publishPresenceSnapshot, 1500);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          publishPresenceSnapshot();
+        } else {
+          remove(ref(db, `livePresence/${SESSION_KEY}`)).catch(() => {});
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        remove(ref(db, `livePresence/${SESSION_KEY}`)).catch(() => {});
+      });
+
+      window.addEventListener('beforeunload', () => {
+        remove(ref(db, `livePresence/${SESSION_KEY}`)).catch(() => {});
+      });
+
+      onValue(ref(db, 'livePresence'), snapshot => {
+        const raw = snapshot.exists() ? (snapshot.val() || {}) : {};
+        const now = Date.now();
+        const activeEntries = Object.entries(raw)
+          .map(([key, val]) => ({ key, ...(val || {}) }))
+          .filter(item => (now - Number(item.lastActiveAt || 0)) <= 25000)
+          .sort(stableOnlineSort);
+
+        presenceMapCache = {};
+        activeEntries.forEach(item => {
+          presenceMapCache[item.key] = item;
+        });
+
+        const badge = document.getElementById('online-count-badge');
+        if (badge) badge.textContent = String(activeEntries.length);
+
+        const panelTotal = document.getElementById('online-panel-total');
+        if (panelTotal) panelTotal.textContent = `${activeEntries.length} ຄົນ`;
+
+        if (currentUser && currentUser.isAdmin && window.app && window.app.getCurrentVisibleScreenId() === 'screen-online-users') {
+          window.app.renderOnlineUsersList(activeEntries);
+          if (selectedMirrorKey && presenceMapCache[selectedMirrorKey]) {
+            window.app.renderLiveMirrorStage(presenceMapCache[selectedMirrorKey]);
+          } else if (activeEntries.length && !selectedMirrorKey) {
+            selectedMirrorKey = activeEntries[0].key;
+            window.app.renderOnlineUsersList(activeEntries);
+            window.app.renderLiveMirrorStage(activeEntries[0]);
+          }
+        }
+      });
+    }
+
     window.app = {
       handleIdSubmit() {
-        const inputVal = document.getElementById('input-student-id').value.trim();
+        const inputVal = (document.getElementById('input-student-id').value || '').trim();
 
         if (inputVal === ADMIN_CODE) {
           currentUser = { id: ADMIN_CODE, name: 'ຜູ້ດູແລລະບົບ (Admin)', isAdmin: true, noCooldown: true, isGuest: false };
           this.updateHeaderBadge();
+          publishPresenceSnapshot();
           this.showAdminPanel();
           return;
         }
@@ -1693,18 +1675,21 @@
         currentUser = tempUser;
         document.getElementById('modal-login-confirm').classList.add('hidden');
         pendingLogin = null;
+        publishPresenceSnapshot();
         await this.afterLoginSuccess();
       },
 
       loginAsGuest() {
         const guestId = 'guest_' + Math.floor(Math.random() * 8999 + 1000);
         currentUser = { id: guestId, name: '(Guest)', isAdmin: false, noCooldown: false, isGuest: true };
+        publishPresenceSnapshot();
         this.afterLoginSuccess();
       },
 
       async afterLoginSuccess() {
         await this.loadUserData();
         this.updateHeaderBadge();
+        publishPresenceSnapshot();
         this.showSubjects();
       },
 
@@ -1741,13 +1726,20 @@
 
       updateHeaderBadge() {
         const adminBtn = document.getElementById('btn-top-admin');
+        const onlineBtn = document.getElementById('btn-top-online');
+        const isAdmin = !!(currentUser && currentUser.isAdmin);
+
+        if (onlineBtn) {
+          onlineBtn.classList.toggle('hidden', !isAdmin);
+        }
+
         if (!currentUser) {
           document.getElementById('user-profile-badge').classList.add('hidden');
           if (adminBtn) adminBtn.classList.add('hidden');
           return;
         }
 
-        if (currentUser.isAdmin) {
+        if (isAdmin) {
           document.getElementById('user-profile-badge').classList.add('hidden');
           if (adminBtn) adminBtn.classList.remove('hidden');
           return;
@@ -1785,23 +1777,53 @@
         adminQuestionStatsCache = null;
         document.getElementById('modal-profile').classList.add('hidden');
         this.updateHeaderBadge();
+        publishPresenceSnapshot();
         this.showHome();
       },
 
+      getCurrentVisibleScreenId() {
+        const ids = [
+          'screen-home', 'screen-subjects', 'screen-quiz',
+          'screen-leaderboard', 'screen-diligence', 'screen-wrong-report',
+          'screen-public-ranking', 'screen-online-users',
+          'screen-admin', 'screen-full-report'
+        ];
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) return id;
+        }
+        return 'screen-home';
+      },
+
       hideAllScreens() {
-        document.getElementById('screen-home').classList.add('hidden');
-        document.getElementById('screen-subjects').classList.add('hidden');
-        document.getElementById('screen-quiz').classList.add('hidden');
-        document.getElementById('screen-leaderboard').classList.add('hidden');
-        document.getElementById('screen-wrong-report').classList.add('hidden');
-        document.getElementById('screen-diligence').classList.add('hidden');
-        document.getElementById('screen-admin').classList.add('hidden');
+        [
+          'screen-home', 'screen-subjects', 'screen-quiz',
+          'screen-leaderboard', 'screen-wrong-report', 'screen-diligence',
+          'screen-public-ranking', 'screen-online-users',
+          'screen-admin', 'screen-full-report'
+        ].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+      },
+
+      backFromSecondaryScreen() {
+        if (previousScreenId === 'screen-admin' && currentUser && currentUser.isAdmin) {
+          this.showAdminPanel();
+        } else if (previousScreenId === 'screen-subjects' && currentUser) {
+          this.showSubjects();
+        } else if (currentUser && !currentUser.isAdmin) {
+          this.showSubjects();
+        } else {
+          this.showHome();
+        }
       },
 
       showHome() {
         this.clearIntervals();
         this.hideAllScreens();
         document.getElementById('screen-home').classList.remove('hidden');
+        publishPresenceSnapshot();
       },
 
       showSubjects() {
@@ -1817,6 +1839,419 @@
         this.hideAllScreens();
         this.updateHeaderBadge();
         document.getElementById('screen-subjects').classList.remove('hidden');
+        publishPresenceSnapshot();
+      },
+
+      // Public Most Correct / Most Wrong Ranking (No Delete Button)
+      async showPublicQuestionRanking(mode = 'most-correct') {
+        const currScreen = this.getCurrentVisibleScreenId();
+        if (currScreen !== 'screen-public-ranking') {
+          previousScreenId = currScreen;
+        }
+        publicRankingMode = mode;
+        this.clearIntervals();
+        this.hideAllScreens();
+        this.updateHeaderBadge();
+        document.getElementById('screen-public-ranking').classList.remove('hidden');
+        publishPresenceSnapshot();
+
+        await this.refreshAdminCache();
+        this.renderPublicRankingView();
+      },
+
+      async switchPublicRankingMode(mode) {
+        publicRankingMode = mode;
+        await this.refreshAdminCache();
+        this.renderPublicRankingView();
+      },
+
+      async switchPublicRankingSubject(subject) {
+        publicRankingSubject = subject;
+        await this.refreshAdminCache();
+        this.renderPublicRankingView();
+      },
+
+      renderPublicRankingView() {
+        const isMostCorrect = publicRankingMode === 'most-correct';
+        const subjNames = { lao: "ພາສາລາວ", math: "ຄະນິດສາດ", sci: "ວິທະຍາສາດ" };
+
+        const headingEl = document.getElementById('public-ranking-heading');
+        const iconEl = document.getElementById('public-ranking-icon');
+        const btnCorrect = document.getElementById('pub-mode-correct');
+        const btnWrong = document.getElementById('pub-mode-wrong');
+        const subtitleEl = document.getElementById('public-ranking-subtitle');
+        const countEl = document.getElementById('public-ranking-count');
+        const listEl = document.getElementById('public-ranking-list');
+
+        if (headingEl) {
+          headingEl.textContent = isMostCorrect ? 'ຕອບຖືກຫຼາຍສຸດ' : 'ຕອບຜິດຫຼາຍສຸດ';
+        }
+        if (iconEl) {
+          iconEl.className = isMostCorrect
+            ? 'w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-2xl border border-emerald-500/30'
+            : 'w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center text-2xl border border-rose-500/30';
+          iconEl.innerHTML = isMostCorrect
+            ? '<i class="fa-solid fa-circle-check"></i>'
+            : '<i class="fa-solid fa-circle-xmark"></i>';
+        }
+
+        if (btnCorrect) {
+          btnCorrect.className = isMostCorrect
+            ? 'py-2 px-3.5 rounded-xl text-xs font-black bg-emerald-600 text-white shadow-lg transition flex items-center gap-1.5'
+            : 'py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/40 transition flex items-center gap-1.5';
+        }
+        if (btnWrong) {
+          btnWrong.className = !isMostCorrect
+            ? 'py-2 px-3.5 rounded-xl text-xs font-black bg-rose-600 text-white shadow-lg transition flex items-center gap-1.5'
+            : 'py-2 px-3.5 rounded-xl text-xs font-black bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-500/40 transition flex items-center gap-1.5';
+        }
+
+        ['lao', 'math', 'sci'].forEach(key => {
+          const btn = document.getElementById(`pub-subj-${key}`);
+          if (!btn) return;
+          btn.className = key === publicRankingSubject
+            ? 'flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 text-white transition'
+            : 'flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+
+        const rows = this.buildQuestionDataset(publicRankingSubject, false);
+        if (isMostCorrect) {
+          rows.sort((a, b) => (b.correctCount - a.correctCount) || (a.wrongCount - b.wrongCount));
+        } else {
+          rows.sort((a, b) => (b.wrongCount - a.wrongCount) || (a.correctCount - b.correctCount));
+        }
+
+        currentWrongReportList = rows;
+        wrongDetailSubjectKey = publicRankingSubject;
+        wrongDetailMetaLabel = `${isMostCorrect ? 'ຕອບຖືກຫຼາຍສຸດ' : 'ຕອບຜິດຫຼາຍສຸດ'} · ${subjNames[publicRankingSubject]}`;
+
+        if (subtitleEl) {
+          subtitleEl.textContent = `${isMostCorrect ? 'ລຽງຈາກຂໍ້ທີ່ຕອບຖືກຫຼາຍສຸດ' : 'ລຽງຈາກຂໍ້ທີ່ຕອບຜິດຫຼາຍສຸດ'} · ວິຊາ${subjNames[publicRankingSubject]}`;
+        }
+        if (countEl) {
+          countEl.textContent = `ທັງໝົດ ${rows.length} ຄຳຖາມ`;
+        }
+
+        if (!listEl) return;
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="text-center text-slate-400 py-10 bg-slate-950/50 rounded-2xl border border-slate-800">ບໍ່ມີຂໍ້ມູນຄຳຖາມໃນວິຊານີ້</div>`;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        rows.forEach((row, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wrong-report-row w-full rounded-2xl p-4 flex items-center justify-between gap-3 text-left hover:border-indigo-400/60 transition cursor-pointer';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 min-w-0 flex-1';
+
+          const rank = document.createElement('span');
+          rank.className = isMostCorrect
+            ? 'w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm font-black flex-shrink-0'
+            : 'w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center text-sm font-black flex-shrink-0';
+          rank.textContent = String(idx + 1);
+
+          const qDiv = document.createElement('div');
+          qDiv.className = 'text-sm md:text-base font-bold text-white break-words min-w-0';
+          qDiv.innerHTML = renderRichContent(row.question || '');
+
+          left.append(rank, qDiv);
+
+          const right = document.createElement('div');
+          right.className = 'flex items-center gap-2 flex-shrink-0 flex-wrap justify-end';
+
+          const cBadge = document.createElement('span');
+          cBadge.className = 'text-xs font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+          cBadge.textContent = `ຖືກ ${Number(row.correctCount || 0)} ຄັ້ງ`;
+
+          const wBadge = document.createElement('span');
+          wBadge.className = 'text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+          wBadge.textContent = `ຜິດ ${Number(row.wrongCount || 0)} ຄັ້ງ`;
+
+          right.append(cBadge, wBadge);
+          btn.append(left, right);
+          btn.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
+          listEl.appendChild(btn);
+        });
+
+        typesetMathIn(listEl);
+      },
+
+      // Admin-only Online Users & Instant Real-Time Screen Mirror
+      showOnlineUsers() {
+        if (!currentUser || !currentUser.isAdmin) {
+          return;
+        }
+        const currScreen = this.getCurrentVisibleScreenId();
+        if (currScreen !== 'screen-online-users') {
+          previousScreenId = currScreen;
+        }
+        this.clearIntervals();
+        this.hideAllScreens();
+        this.updateHeaderBadge();
+        document.getElementById('screen-online-users').classList.remove('hidden');
+        publishPresenceSnapshot();
+
+        lastOnlineListSignature = '';
+        lastMirrorSignature = '';
+
+        const list = Object.values(presenceMapCache).sort(stableOnlineSort);
+        this.renderOnlineUsersList(list);
+        if (selectedMirrorKey && presenceMapCache[selectedMirrorKey]) {
+          this.renderLiveMirrorStage(presenceMapCache[selectedMirrorKey]);
+        } else if (list.length) {
+          selectedMirrorKey = list[0].key;
+          this.renderOnlineUsersList(list);
+          this.renderLiveMirrorStage(list[0]);
+        }
+      },
+
+      selectMirrorUser(key) {
+        if (!currentUser || !currentUser.isAdmin) return;
+        selectedMirrorKey = key;
+        lastOnlineListSignature = '';
+        lastMirrorSignature = '';
+        const list = Object.values(presenceMapCache).sort(stableOnlineSort);
+        this.renderOnlineUsersList(list);
+        if (presenceMapCache[key]) {
+          this.renderLiveMirrorStage(presenceMapCache[key]);
+        }
+      },
+
+      renderOnlineUsersList(list) {
+        const container = document.getElementById('online-users-list');
+        if (!container) return;
+
+        // Keep list completely still unless user identity, device, screen, or selection changes
+        const sig = JSON.stringify({
+          selected: selectedMirrorKey,
+          items: list.map(i => ({
+            key: i.key,
+            userId: i.userId,
+            userName: i.userName,
+            isMobile: !!i.isMobile,
+            screenId: i.screenId,
+            activeSubject: i.activeSubject
+          }))
+        });
+        if (sig === lastOnlineListSignature) return;
+        lastOnlineListSignature = sig;
+
+        if (!list.length) {
+          container.innerHTML = `<div class="text-center text-slate-400 py-8 bg-slate-950/60 rounded-2xl border border-slate-800 text-sm">ຍັງບໍ່ມີຜູ້ໃຊ້ອອນລາຍ</div>`;
+          return;
+        }
+
+        const screenLabels = {
+          'screen-home': 'ໜ້າເຂົ້າສູ່ລະບົບ',
+          'screen-subjects': 'ໜ້າເລືອກວິຊາ',
+          'screen-quiz': 'ກຳລັງຫຼິ້ນເກມຕອບຄຳຖາມ',
+          'screen-leaderboard': 'ຕາຕະລາງອັນດັບ',
+          'screen-diligence': 'ໜ້າຄວາມຂະຫຍັນ',
+          'screen-wrong-report': 'ລາຍງານຂໍ້ຜິດ',
+          'screen-public-ranking': 'ອັນດັບຄຳຖາມ',
+          'screen-online-users': 'ເບິ່ງຜູ້ອອນລາຍ',
+          'screen-admin': 'ໜ້າແອັດມິນ',
+          'screen-full-report': 'ລາຍງານທຸກຂໍ້'
+        };
+
+        container.innerHTML = '';
+        list.forEach(item => {
+          const isActive = item.key === selectedMirrorKey;
+          const deviceBadge = item.isMobile
+            ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40"><i class="fa-solid fa-mobile-screen-button mr-1"></i>ມືຖື</span>`
+            : `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40"><i class="fa-solid fa-laptop mr-1"></i>ຄອມ</span>`;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full text-left p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-cyan-950/60 border-cyan-400 shadow-lg'
+              : 'bg-slate-950/75 border-slate-800 hover:border-cyan-500/50'
+          }`;
+
+          btn.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
+                <span class="font-black text-sm text-white truncate">${escapeHtml(item.userName || 'ຜູ້ໃຊ້')}</span>
+                ${deviceBadge}
+              </div>
+              <div class="text-xs text-cyan-300 mt-1 truncate">${escapeHtml(screenLabels[item.screenId] || item.screenId || 'ອອນລາຍ')}</div>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 flex-shrink-0">LIVE</span>
+          `;
+
+          btn.addEventListener('click', () => this.selectMirrorUser(item.key));
+          container.appendChild(btn);
+        });
+      },
+
+      renderLiveMirrorStage(item) {
+        const nameEl = document.getElementById('mirror-target-name');
+        const metaEl = document.getElementById('mirror-target-meta');
+        const pillEl = document.getElementById('mirror-live-pill');
+        const stageEl = document.getElementById('mirror-stage-container');
+        if (!item || !stageEl) return;
+
+        const mirrorSig = JSON.stringify({
+          key: item.key,
+          userName: item.userName,
+          isMobile: !!item.isMobile,
+          screenId: item.screenId,
+          activeSubject: item.activeSubject,
+          activeLeaderboardTab: item.activeLeaderboardTab,
+          currentQIndex: item.currentQIndex,
+          selectedAnswer: item.selectedAnswer,
+          answeredCount: item.answeredCount,
+          questionText: item.questionText,
+          userLevels: item.userLevels
+        });
+
+        const subjNames = { lao: "ພາສາລາວ", math: "ຄະນິດສາດ", sci: "ວິທະຍາສາດ" };
+        const screenLabels = {
+          'screen-home': 'ໜ້າເຂົ້າສູ່ລະບົບ (Home)',
+          'screen-subjects': 'ໜ້າເລືອກວິຊາ (Subjects)',
+          'screen-quiz': 'ໜ້າກຳລັງຫຼິ້ນເກມ (Quiz)',
+          'screen-leaderboard': 'ຕາຕະລາງອັນດັບ (Leaderboard)',
+          'screen-diligence': 'ຄວາມຂະຫຍັນ (Diligence)',
+          'screen-wrong-report': 'ລາຍງານຂໍ້ຜິດ (Wrong Report)',
+          'screen-public-ranking': 'ອັນດັບຄຳຖາມ (Ranking)',
+          'screen-online-users': 'ຜູ້ອອນລາຍ & Screen Mirror',
+          'screen-admin': 'ໜ້າແອັດມິນ (Admin)',
+          'screen-full-report': 'ລາຍງານທຸກຂໍ້ (Full Report)'
+        };
+
+        const deviceText = item.isMobile ? '📱 ຫຼິ້ນຜ່ານมือถือ' : '💻 ຫຼິ້ນຜ່ານคอมพิวเตอร์';
+        const sec = Number(item.secondsLeft || 0);
+        const mm = String(Math.floor(sec / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+
+        if (nameEl) nameEl.innerHTML = `${escapeHtml(item.userName || 'ຜູ້ໃຊ້')} <span class="ml-2 text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">${deviceText}</span>`;
+        if (metaEl) {
+          metaEl.textContent = `${screenLabels[item.screenId] || item.screenId}${item.activeSubject ? ` · ວິຊາ${subjNames[item.activeSubject] || item.activeSubject}` : ''}${item.screenId === 'screen-quiz' ? ` · ຂໍ້ທີ ${(Number(item.currentQIndex || 0) + 1)}/30 · ເວລາ ${mm}:${ss}` : ''}`;
+        }
+        if (pillEl) {
+          pillEl.className = 'px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 text-xs font-black';
+          pillEl.innerHTML = '<i class="fa-solid fa-circle mr-1 text-[10px] animate-pulse"></i>LIVE MIRROR';
+        }
+
+        if (mirrorSig === lastMirrorSignature) return;
+        lastMirrorSignature = mirrorSig;
+
+        if (item.screenId === 'screen-quiz' && item.questionText) {
+          const choiceList = Array.isArray(item.choices) ? item.choices : [];
+          stageEl.innerHTML = `
+            <div class="w-full text-left space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-indigo-300">
+                <span><i class="fa-solid fa-gamepad mr-1"></i>ສະທ້ອນໜ້າຈໍ (${deviceText}): ${escapeHtml(subjNames[item.activeSubject] || '')}</span>
+                <span>ຕອບແລ້ວ ${Number(item.answeredCount || 0)} / 30 ຂໍ້</span>
+              </div>
+              <div class="p-4 rounded-2xl bg-slate-950 border border-indigo-500/40 text-amber-200 text-lg md:text-2xl font-bold text-center">
+                ${renderRichContent(item.questionText)}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${choiceList.map((ch, idx) => {
+                  const chosen = item.selectedAnswer !== null && valuesMatch(item.selectedAnswer, ch);
+                  return `
+                    <div class="p-3.5 rounded-xl border text-sm font-bold flex items-center gap-2.5 ${
+                      chosen
+                        ? 'bg-emerald-950/70 border-emerald-400 text-emerald-200 shadow-lg'
+                        : 'bg-slate-950/70 border-slate-800 text-slate-300'
+                    }">
+                      <span class="w-6 h-6 rounded-lg bg-black/30 flex items-center justify-center text-xs font-black flex-shrink-0">${idx + 1}</span>
+                      <div class="min-w-0 flex-1">${renderRichContent(ch)}</div>
+                      ${chosen ? '<span class="text-xs font-black text-emerald-300">● ເລືອກຢູ່</span>' : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (item.screenId === 'screen-leaderboard') {
+          const lvls = item.userLevels || { lao: 1, math: 1, sci: 1 };
+          stageEl.innerHTML = `
+            <div class="w-full text-left space-y-4">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <div class="flex items-center gap-2 text-amber-400 font-black text-lg">
+                  <i class="fa-solid fa-trophy"></i>
+                  <span>ສະທ້ອນໜ້າຈໍ: ຕາຕະລາງອັນດັບ</span>
+                </div>
+                <span class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">
+                  ແທັບ: ${escapeHtml(subjNames[item.activeLeaderboardTab] || 'ພາສາລາວ')}
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="p-3.5 rounded-2xl bg-slate-950 border border-emerald-500/30">
+                  <div class="text-xs text-slate-400">ພາສາລາວ</div>
+                  <div class="text-xl font-black text-emerald-400 mt-1">Level ${Number(lvls.lao || 1)}</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-950 border border-blue-500/30">
+                  <div class="text-xs text-slate-400">ຄະນິດສາດ</div>
+                  <div class="text-xl font-black text-blue-400 mt-1">Level ${Number(lvls.math || 1)}</div>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-slate-950 border border-purple-500/30">
+                  <div class="text-xs text-slate-400">ວິທະຍາສາດ</div>
+                  <div class="text-xl font-black text-purple-400 mt-1">Level ${Number(lvls.sci || 1)}</div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-400 text-center">ຜູ້ໃຊ້ກຳລັງເບິ່ງໜ້າຕາຕະລາງອັນດັບແບບສົດໆ (${deviceText})</p>
+            </div>
+          `;
+        } else if (item.screenId === 'screen-subjects') {
+          const lvls = item.userLevels || { lao: 1, math: 1, sci: 1 };
+          stageEl.innerHTML = `
+            <div class="w-full text-left space-y-4">
+              <div class="flex items-center gap-2 text-indigo-300 font-black text-lg border-b border-slate-800 pb-3">
+                <i class="fa-solid fa-layer-group"></i>
+                <span>ສະທ້ອນໜ້າຈໍ: ເລືອກວິຊາ (${deviceText})</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="p-4 rounded-2xl bg-slate-950 border border-emerald-500/30">
+                  <div class="font-black text-emerald-400">ພາສາລາວ</div>
+                  <div class="text-sm text-slate-300 mt-1">ລະດັບ: Level ${Number(lvls.lao || 1)}</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950 border border-blue-500/30">
+                  <div class="font-black text-blue-400">ຄະນິດສາດ</div>
+                  <div class="text-sm text-slate-300 mt-1">ລະດັບ: Level ${Number(lvls.math || 1)}</div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-950 border border-purple-500/30">
+                  <div class="font-black text-purple-400">ວິທະຍາສາດ</div>
+                  <div class="text-sm text-slate-300 mt-1">ລະດັບ: Level ${Number(lvls.sci || 1)}</div>
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          stageEl.innerHTML = `
+            <div class="w-full p-6 rounded-2xl bg-slate-950/80 border border-cyan-500/25 space-y-3">
+              <div class="w-16 h-16 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-3xl mx-auto border border-cyan-500/30">
+                <i class="fa-solid fa-display"></i>
+              </div>
+              <div class="text-xl font-black text-white">${escapeHtml(screenLabels[item.screenId] || item.screenId || 'ກຳລັງໃຊ້ງານ')}</div>
+              <p class="text-xs text-cyan-300">ສະທ້ອນໜ້າຈໍທັນທີ (${deviceText}) • ອັບເດດ: ${new Date(Number(item.lastActiveAt || Date.now())).toLocaleTimeString('lo-LA')}</p>
+            </div>
+          `;
+        }
+
+        typesetMathIn(stageEl);
+      },
+
+      async refreshAdminCache() {
+        try {
+          const [studentsSnap, statsSnap] = await Promise.all([
+            get(ref(db, 'students')),
+            get(ref(db, 'questionStats'))
+          ]);
+          adminStudentsCache = studentsSnap.exists() ? (studentsSnap.val() || {}) : {};
+          adminQuestionStatsCache = statsSnap.exists() ? (statsSnap.val() || {}) : {};
+        } catch (err) {
+          console.error("Admin load data error:", err);
+          adminStudentsCache = adminStudentsCache || {};
+          adminQuestionStatsCache = adminQuestionStatsCache || {};
+        }
       },
 
       async showAdminPanel() {
@@ -1828,20 +2263,9 @@
         this.hideAllScreens();
         this.updateHeaderBadge();
         document.getElementById('screen-admin').classList.remove('hidden');
+        publishPresenceSnapshot();
 
-        try {
-          const [studentsSnap, statsSnap] = await Promise.all([
-            get(ref(db, 'students')),
-            get(ref(db, 'questionStats'))
-          ]);
-          adminStudentsCache = studentsSnap.exists() ? (studentsSnap.val() || {}) : {};
-          adminQuestionStatsCache = statsSnap.exists() ? (statsSnap.val() || {}) : {};
-        } catch (err) {
-          console.error("Admin load data error:", err);
-          adminStudentsCache = {};
-          adminQuestionStatsCache = {};
-        }
-
+        await this.refreshAdminCache();
         this.populateAdminStudentSelect();
         this.setAdminViewMode(adminViewMode);
       },
@@ -1893,14 +2317,19 @@
         for (let id = 1; id <= 17; id++) {
           const record = data[`id_${id}`] || {};
           const wrongObj = record.wrongReports || {};
+          const correctObj = record.correctReports || {};
           const totalWrongItems =
             Object.keys(wrongObj.lao || {}).length +
             Object.keys(wrongObj.math || {}).length +
             Object.keys(wrongObj.sci || {}).length;
+          const totalCorrectTimes =
+            Object.values(correctObj.lao || {}).reduce((acc, item) => acc + Number((item && item.count) || 0), 0) +
+            Object.values(correctObj.math || {}).reduce((acc, item) => acc + Number((item && item.count) || 0), 0) +
+            Object.values(correctObj.sci || {}).reduce((acc, item) => acc + Number((item && item.count) || 0), 0);
 
           const opt = document.createElement('option');
           opt.value = String(id);
-          opt.textContent = `[${id}] ${STUDENTS[id]} (${totalWrongItems} ຂໍ້ຜິດ)`;
+          opt.textContent = `[${id}] ${STUDENTS[id]} (ຜິດ ${totalWrongItems} ຂໍ້ · ຖືກ ${totalCorrectTimes} ຄັ້ງ)`;
           if (id === adminSelectedStudentId) opt.selected = true;
           select.appendChild(opt);
         }
@@ -1928,112 +2357,303 @@
         this.renderAdminWrongList();
       },
 
-      buildAggregatedQuestionRanking(subject, sortType) {
+      buildQuestionDataset(subject, ordered = false) {
         const studentsData = adminStudentsCache || {};
         const statsData = (adminQuestionStatsCache && adminQuestionStatsCache[subject]) || {};
         const bankList = QUESTION_BANK[subject] || [];
         const map = new Map();
+        const orderedIds = [];
 
-        // 1. Seed all questions from QUESTION_BANK so 0-count questions are always included
+        const ensureItem = (qId, seed = {}) => {
+          if (!map.has(qId)) {
+            orderedIds.push(qId);
+            map.set(qId, {
+              id: qId,
+              question: seed.question || '',
+              choices: Array.isArray(seed.choices) ? seed.choices : [],
+              correctAnswer: seed.correctAnswer || '',
+              wrongCount: 0,
+              correctCount: 0,
+              choiceCounts: {},
+              wrongChoiceCounts: {},
+              wrongRespondents: {},
+              correctRespondents: {},
+              choiceRespondents: {},
+              count: 0
+            });
+          }
+          const target = map.get(qId);
+          if (!target.question && seed.question) target.question = seed.question;
+          if (!target.choices.length && Array.isArray(seed.choices) && seed.choices.length) target.choices = seed.choices;
+          if (!target.correctAnswer && seed.correctAnswer) target.correctAnswer = seed.correctAnswer;
+          return target;
+        };
+
         bankList.forEach(item => {
           const qId = makeQuestionId(subject, item.question);
-          map.set(qId, {
-            id: qId,
+          ensureItem(qId, {
             question: item.question,
             choices: item.choices || [],
-            correctAnswer: item.answer,
-            wrongCount: 0,
-            correctCount: 0,
-            wrongChoiceCounts: {},
-            count: 0
+            correctAnswer: item.answer
           });
         });
 
-        // 2. Merge aggregated wrong reports across all 17 students
         for (let id = 1; id <= 17; id++) {
-          const rec = studentsData[`id_${id}`] || {};
+          const uid = `id_${id}`;
+          const rec = studentsData[uid] || {};
+          const studentName = STUDENTS[id] || `ID ${id}`;
           const subjWrong = (rec.wrongReports && rec.wrongReports[subject]) || {};
+          const subjCorrect = (rec.correctReports && rec.correctReports[subject]) || {};
+
           Object.entries(subjWrong).forEach(([qId, val]) => {
             if (!val) return;
-            const existing = map.get(qId) || {
-              id: qId,
-              question: val.question || '',
-              choices: Array.isArray(val.choices) ? val.choices : [],
-              correctAnswer: val.correctAnswer || '',
-              wrongCount: 0,
-              correctCount: 0,
-              wrongChoiceCounts: {},
-              count: 0
+            const wCnt = Number(val.count || 0);
+            if (wCnt <= 0) return;
+
+            const existing = ensureItem(qId, {
+              question: val.question,
+              choices: val.choices,
+              correctAnswer: val.correctAnswer
+            });
+
+            existing.wrongCount += wCnt;
+            existing.wrongRespondents[uid] = {
+              name: studentName,
+              count: Number((existing.wrongRespondents[uid] && existing.wrongRespondents[uid].count) || 0) + wCnt
             };
 
-            existing.wrongCount += Number(val.count || 0);
-            if (!existing.choices.length && Array.isArray(val.choices)) {
-              existing.choices = val.choices;
-            }
-            if (!existing.correctAnswer && val.correctAnswer) {
-              existing.correctAnswer = val.correctAnswer;
-            }
-
+            let mappedChoiceSum = 0;
             if (val.wrongChoiceCounts && typeof val.wrongChoiceCounts === 'object') {
               Object.entries(val.wrongChoiceCounts).forEach(([cKey, cVal]) => {
-                existing.wrongChoiceCounts[cKey] = Number(existing.wrongChoiceCounts[cKey] || 0) + Number(cVal || 0);
+                const nVal = Number(cVal || 0);
+                if (nVal > 0) {
+                  mappedChoiceSum += nVal;
+                  existing.wrongChoiceCounts[cKey] = Number(existing.wrongChoiceCounts[cKey] || 0) + nVal;
+                  existing.choiceCounts[cKey] = Number(existing.choiceCounts[cKey] || 0) + nVal;
+                  existing.choiceRespondents[cKey] = existing.choiceRespondents[cKey] || {};
+                  existing.choiceRespondents[cKey][uid] = {
+                    name: studentName,
+                    count: Number((existing.choiceRespondents[cKey][uid] && existing.choiceRespondents[cKey][uid].count) || 0) + nVal
+                  };
+                }
               });
-            } else if (val.lastWrongAnswer !== undefined && !valuesMatch(val.lastWrongAnswer, existing.correctAnswer)) {
-              const cKey = choiceKey(val.lastWrongAnswer);
-              existing.wrongChoiceCounts[cKey] = Number(existing.wrongChoiceCounts[cKey] || 0) + Number(val.count || 1);
             }
 
-            map.set(qId, existing);
+            const unmappedRem = wCnt - mappedChoiceSum;
+            if (unmappedRem > 0 && val.lastWrongAnswer !== undefined && val.lastWrongAnswer !== null) {
+              const cKey = choiceKey(val.lastWrongAnswer);
+              existing.wrongChoiceCounts[cKey] = Number(existing.wrongChoiceCounts[cKey] || 0) + unmappedRem;
+              existing.choiceCounts[cKey] = Number(existing.choiceCounts[cKey] || 0) + unmappedRem;
+              existing.choiceRespondents[cKey] = existing.choiceRespondents[cKey] || {};
+              existing.choiceRespondents[cKey][uid] = {
+                name: studentName,
+                count: Number((existing.choiceRespondents[cKey][uid] && existing.choiceRespondents[cKey][uid].count) || 0) + unmappedRem
+              };
+            }
+          });
+
+          Object.entries(subjCorrect).forEach(([qId, val]) => {
+            if (!val) return;
+            const cCnt = Number(val.count || 0);
+            if (cCnt <= 0) return;
+
+            const existing = ensureItem(qId, {
+              question: val.question,
+              choices: val.choices,
+              correctAnswer: val.correctAnswer
+            });
+
+            existing.correctCount += cCnt;
+            existing.correctRespondents[uid] = {
+              name: studentName,
+              count: Number((existing.correctRespondents[uid] && existing.correctRespondents[uid].count) || 0) + cCnt
+            };
+
+            const ansVal = existing.correctAnswer || val.correctAnswer;
+            if (ansVal !== undefined && ansVal !== null && ansVal !== '') {
+              const ansKey = choiceKey(ansVal);
+              existing.choiceCounts[ansKey] = Number(existing.choiceCounts[ansKey] || 0) + cCnt;
+              existing.choiceRespondents[ansKey] = existing.choiceRespondents[ansKey] || {};
+              existing.choiceRespondents[ansKey][uid] = {
+                name: studentName,
+                count: Number((existing.choiceRespondents[ansKey][uid] && existing.choiceRespondents[ansKey][uid].count) || 0) + cCnt
+              };
+            }
           });
         }
 
-        // 3. Merge global questionStats (tracks both correctCount and wrongCount)
         Object.entries(statsData).forEach(([qId, val]) => {
           if (!val) return;
-          const existing = map.get(qId) || {
-            id: qId,
-            question: val.question || '',
-            choices: Array.isArray(val.choices) ? val.choices : [],
-            correctAnswer: val.correctAnswer || '',
-            wrongCount: 0,
-            correctCount: 0,
-            wrongChoiceCounts: {},
-            count: 0
-          };
+          const existing = ensureItem(qId, {
+            question: val.question,
+            choices: val.choices,
+            correctAnswer: val.correctAnswer
+          });
 
-          existing.correctCount = Math.max(existing.correctCount, Number(val.correctCount || 0));
-          existing.wrongCount = Math.max(existing.wrongCount, Number(val.wrongCount || 0));
-          if (!existing.choices.length && Array.isArray(val.choices)) {
-            existing.choices = val.choices;
-          }
-          if (!existing.correctAnswer && val.correctAnswer) {
-            existing.correctAnswer = val.correctAnswer;
-          }
-
-          if (val.wrongChoiceCounts && typeof val.wrongChoiceCounts === 'object') {
-            Object.entries(val.wrongChoiceCounts).forEach(([cKey, cVal]) => {
-              existing.wrongChoiceCounts[cKey] = Math.max(
-                Number(existing.wrongChoiceCounts[cKey] || 0),
-                Number(cVal || 0)
-              );
+          if (val.wrongRespondents && typeof val.wrongRespondents === 'object') {
+            Object.entries(val.wrongRespondents).forEach(([uid, rInfo]) => {
+              if (/^id_(?:[1-9]|1[0-7])$/.test(uid)) return;
+              const cnt = typeof rInfo === 'number' ? rInfo : Number((rInfo && rInfo.count) || 0);
+              if (cnt > 0) {
+                existing.wrongCount += cnt;
+                existing.wrongRespondents[uid] = {
+                  name: (rInfo && rInfo.name) || uid,
+                  count: cnt
+                };
+              }
             });
           }
 
-          map.set(qId, existing);
+          if (val.correctRespondents && typeof val.correctRespondents === 'object') {
+            Object.entries(val.correctRespondents).forEach(([uid, rInfo]) => {
+              if (/^id_(?:[1-9]|1[0-7])$/.test(uid)) return;
+              const cnt = typeof rInfo === 'number' ? rInfo : Number((rInfo && rInfo.count) || 0);
+              if (cnt > 0) {
+                existing.correctCount += cnt;
+                existing.correctRespondents[uid] = {
+                  name: (rInfo && rInfo.name) || uid,
+                  count: cnt
+                };
+              }
+            });
+          }
+
+          if (val.choiceRespondents && typeof val.choiceRespondents === 'object') {
+            Object.entries(val.choiceRespondents).forEach(([cKey, rMap]) => {
+              if (!rMap || typeof rMap !== 'object') return;
+              Object.entries(rMap).forEach(([uid, rInfo]) => {
+                if (/^id_(?:[1-9]|1[0-7])$/.test(uid)) return;
+                const cnt = typeof rInfo === 'number' ? rInfo : Number((rInfo && rInfo.count) || 0);
+                if (cnt > 0) {
+                  existing.choiceCounts[cKey] = Number(existing.choiceCounts[cKey] || 0) + cnt;
+                  existing.choiceRespondents[cKey] = existing.choiceRespondents[cKey] || {};
+                  existing.choiceRespondents[cKey][uid] = {
+                    name: (rInfo && rInfo.name) || uid,
+                    count: cnt
+                  };
+                }
+              });
+            });
+          }
         });
 
-        const rows = Array.from(map.values()).map(item => ({
+        if (ordered) {
+          return orderedIds.map((id, idx) => ({
+            ...map.get(id),
+            orderIndex: idx + 1,
+            count: map.get(id).wrongCount
+          }));
+        }
+
+        return Array.from(map.values()).map(item => ({
           ...item,
           count: item.wrongCount
         }));
+      },
 
+      buildAggregatedQuestionRanking(subject, sortType) {
+        const rows = this.buildQuestionDataset(subject, false);
         if (sortType === 'rank-correct') {
           rows.sort((a, b) => (b.correctCount - a.correctCount) || (a.wrongCount - b.wrongCount));
         } else {
           rows.sort((a, b) => (b.wrongCount - a.wrongCount) || (a.correctCount - b.correctCount));
         }
-
         return rows;
+      },
+
+      async clearStudentQuestionWrongHistory(studentId, subject, qId, onAfterClear = null) {
+        if (!currentUser || !currentUser.isAdmin) return;
+        const studentName = STUDENTS[studentId] || `ID ${studentId}`;
+        showCustomConfirm(
+          `ຕ້ອງການລ້າງປະຫວັດຕອບຜິດຂໍ້ນີ້ຂອງ ${studentName} ບໍ? (ຍອດລວມຂອງຂໍ້ນີ້ຈະຖືກລົບອອກຕາມຈຳນວນທີ່ລ້າງທັນທີ)`,
+          async () => {
+            try {
+              const uid = `id_${studentId}`;
+              const wrongRef = ref(db, `students/${uid}/wrongReports/${subject}/${qId}`);
+              const snap = await get(wrongRef);
+              const oldVal = snap.exists() ? (snap.val() || {}) : {};
+              const removedCount = Number(oldVal.count || 0);
+              const removedChoiceCounts = (oldVal.wrongChoiceCounts && typeof oldVal.wrongChoiceCounts === 'object')
+                ? { ...oldVal.wrongChoiceCounts }
+                : {};
+
+              const mappedSum = Object.values(removedChoiceCounts).reduce((s, n) => s + Number(n || 0), 0);
+              const unmappedRem = removedCount - mappedSum;
+              if (unmappedRem > 0 && oldVal.lastWrongAnswer !== undefined && oldVal.lastWrongAnswer !== null) {
+                const fallbackKey = choiceKey(oldVal.lastWrongAnswer);
+                removedChoiceCounts[fallbackKey] = Number(removedChoiceCounts[fallbackKey] || 0) + unmappedRem;
+              }
+
+              await remove(wrongRef);
+
+              const statRef = ref(db, `questionStats/${subject}/${qId}`);
+              await runTransaction(statRef, curr => {
+                if (!curr) return curr;
+                const respMap = curr.wrongRespondents || {};
+                const respEntry = respMap[uid];
+                const respCnt = typeof respEntry === 'number'
+                  ? respEntry
+                  : Number((respEntry && respEntry.count) || 0);
+                const effectiveRemove = Math.max(removedCount, respCnt);
+
+                const nextWrongCount = Math.max(0, Number(curr.wrongCount || 0) - effectiveRemove);
+                const nextWrongResp = { ...respMap };
+                delete nextWrongResp[uid];
+
+                const nextWrongChoices = { ...(curr.wrongChoiceCounts || {}) };
+                const nextChoiceCounts = { ...(curr.choiceCounts || {}) };
+                const nextChoiceResp = { ...(curr.choiceRespondents || {}) };
+
+                Object.keys(nextChoiceResp).forEach(cKey => {
+                  const cMap = nextChoiceResp[cKey];
+                  if (cMap && typeof cMap === 'object' && cMap[uid] !== undefined) {
+                    const entry = cMap[uid];
+                    const cEntryCnt = typeof entry === 'number' ? entry : Number((entry && entry.count) || 0);
+                    if (removedChoiceCounts[cKey] === undefined) {
+                      removedChoiceCounts[cKey] = cEntryCnt;
+                    }
+                    const updatedMap = { ...cMap };
+                    delete updatedMap[uid];
+                    nextChoiceResp[cKey] = updatedMap;
+                  }
+                });
+
+                Object.entries(removedChoiceCounts).forEach(([cKey, cVal]) => {
+                  const nVal = Number(cVal || 0);
+                  nextWrongChoices[cKey] = Math.max(0, Number(nextWrongChoices[cKey] || 0) - nVal);
+                  nextChoiceCounts[cKey] = Math.max(0, Number(nextChoiceCounts[cKey] || 0) - nVal);
+                });
+
+                return {
+                  ...curr,
+                  wrongCount: nextWrongCount,
+                  wrongRespondents: nextWrongResp,
+                  wrongChoiceCounts: nextWrongChoices,
+                  choiceCounts: nextChoiceCounts,
+                  choiceRespondents: nextChoiceResp,
+                  updatedAt: Date.now()
+                };
+              });
+
+              await this.refreshAdminCache();
+              this.populateAdminStudentSelect();
+              this.renderAdminWrongList();
+
+              if (!document.getElementById('screen-full-report').classList.contains('hidden')) {
+                await this.switchFullReportTab(fullReportSubjectTab);
+              }
+
+              if (typeof onAfterClear === 'function') {
+                await onAfterClear();
+              }
+            } catch (err) {
+              console.error("Clear wrong history error:", err);
+              alert("ລ້າງປະຫວັດບໍ່ສຳເລັດ");
+            }
+          },
+          "ຢືນຢັນລ້າງປະຫວັດ",
+          "🧹"
+        );
       },
 
       renderAdminWrongList() {
@@ -2047,6 +2667,7 @@
           const rows = this.buildAggregatedQuestionRanking(adminActiveSubjectTab, adminViewMode);
 
           currentWrongReportList = rows;
+          wrongDetailSubjectKey = adminActiveSubjectTab;
           wrongDetailMetaLabel = `${isMostWrong ? 'ອັນດັບຄຳຖາມ: ຜິດຫຼາຍ ➔ 0' : 'ອັນດັບຄຳຖາມ: ຖືກຫຼາຍ ➔ 0'} · ${subjNames[adminActiveSubjectTab]}`;
 
           if (infoEl) {
@@ -2090,21 +2711,20 @@
             left.append(rank, qDiv);
 
             const right = document.createElement('div');
-            right.className = 'flex items-center gap-2 flex-shrink-0';
+            right.className = 'flex items-center gap-2 flex-shrink-0 flex-wrap justify-end';
 
-            const primaryBadge = document.createElement('span');
-            if (isMostWrong) {
-              primaryBadge.className = 'text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-full px-3 py-1 whitespace-nowrap';
-              primaryBadge.textContent = `ຜິດ ${Number(row.wrongCount || 0)} ຄັ້ງ`;
-            } else {
-              primaryBadge.className = 'text-xs font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-3 py-1 whitespace-nowrap';
-              primaryBadge.textContent = `ຖືກ ${Number(row.correctCount || 0)} ຄັ້ງ`;
-            }
+            const correctBadge = document.createElement('span');
+            correctBadge.className = 'text-xs font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+            correctBadge.textContent = `ຖືກ ${Number(row.correctCount || 0)} ຄັ້ງ`;
+
+            const wrongBadge = document.createElement('span');
+            wrongBadge.className = 'text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+            wrongBadge.textContent = `ຜິດ ${Number(row.wrongCount || 0)} ຄັ້ງ`;
 
             const eyeIcon = document.createElement('i');
             eyeIcon.className = 'fa-solid fa-chevron-right text-slate-400 text-xs';
 
-            right.append(primaryBadge, eyeIcon);
+            right.append(correctBadge, wrongBadge, eyeIcon);
             btn.append(left, right);
             btn.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
             listEl.appendChild(btn);
@@ -2114,43 +2734,70 @@
           return;
         }
 
-        // Individual student wrong report mode
         const studentName = STUDENTS[adminSelectedStudentId] || `ID ${adminSelectedStudentId}`;
-        if (infoEl) {
-          infoEl.innerHTML = `<span class="text-amber-400">[${adminSelectedStudentId}]</span> ${escapeHtml(studentName)} · <span class="text-emerald-300">${subjNames[adminActiveSubjectTab]}</span>`;
-        }
-
         const data = adminStudentsCache || {};
         const studentRecord = data[`id_${adminSelectedStudentId}`] || {};
         const subjectReports = (studentRecord.wrongReports && studentRecord.wrongReports[adminActiveSubjectTab]) || {};
+        const subjectCorrects = (studentRecord.correctReports && studentRecord.correctReports[adminActiveSubjectTab]) || {};
+
+        const totalStudentCorrectTimes = Object.values(subjectCorrects).reduce(
+          (sum, item) => sum + Number((item && item.count) || 0),
+          0
+        );
+
+        if (infoEl) {
+          infoEl.innerHTML = `<span class="text-amber-400">[${adminSelectedStudentId}]</span> ${escapeHtml(studentName)} · <span class="text-emerald-300">${subjNames[adminActiveSubjectTab]}</span> · <span class="text-emerald-400 font-black">ຕອບຖືກທັງໝົດ ${totalStudentCorrectTimes} ຄັ້ງ</span>`;
+        }
+
+        const allQuestionRows = this.buildQuestionDataset(adminActiveSubjectTab, false);
+        const aggregatedById = new Map(allQuestionRows.map(item => [item.id, item]));
 
         const rows = Object.entries(subjectReports)
-          .map(([id, val]) => ({ id, ...(val || {}) }))
-          .sort((a, b) => Number(b.count || 0) - Number(a.count || 0));
+          .map(([id, val]) => {
+            const agg = aggregatedById.get(id);
+            const personalWrongCount = Number((val && val.count) || 0);
+            return {
+              ...(agg || {}),
+              ...(val || {}),
+              id,
+              personalWrongCount,
+              count: personalWrongCount,
+              wrongCount: agg ? agg.wrongCount : personalWrongCount,
+              correctCount: agg ? agg.correctCount : 0,
+              choiceCounts: agg ? agg.choiceCounts : undefined,
+              wrongChoiceCounts: agg ? agg.wrongChoiceCounts : (val && val.wrongChoiceCounts),
+              wrongRespondents: agg ? agg.wrongRespondents : undefined,
+              correctRespondents: agg ? agg.correctRespondents : undefined,
+              choiceRespondents: agg ? agg.choiceRespondents : undefined
+            };
+          })
+          .filter(item => item.personalWrongCount > 0)
+          .sort((a, b) => b.personalWrongCount - a.personalWrongCount);
 
         currentWrongReportList = rows;
+        wrongDetailSubjectKey = adminActiveSubjectTab;
         wrongDetailMetaLabel = `[${adminSelectedStudentId}] ${studentName} · ${subjNames[adminActiveSubjectTab]}`;
 
         if (summaryEl) {
           summaryEl.className = 'text-xs font-black text-rose-300';
-          summaryEl.innerText = `${rows.length} ຂໍ້ທີ່ຜິດ`;
+          summaryEl.innerText = `${rows.length} ຂໍ້ທີ່ຜິດ · ຖືກ ${totalStudentCorrectTimes} ຄັ້ງ`;
         }
 
         if (!listEl) return;
 
         if (!rows.length) {
-          listEl.innerHTML = `<div class="text-center text-slate-400 py-10 bg-slate-950/50 rounded-2xl border border-slate-800">ນັກຮຽນຄົນນີ້ຍັງບໍ່ມີປະຫວັດຕອບຜິດໃນວິຊານີ້</div>`;
+          listEl.innerHTML = `<div class="text-center text-slate-400 py-10 bg-slate-950/50 rounded-2xl border border-slate-800">ນັກຮຽນຄົນນີ້ຍັງບໍ່ມີປະຫວັດຕອບຜິດໃນວິຊານີ້ (ຕອບຖືກ ${totalStudentCorrectTimes} ຄັ້ງ)</div>`;
           return;
         }
 
         listEl.innerHTML = '';
         rows.forEach((row, idx) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'wrong-report-row w-full rounded-2xl p-4 flex items-center justify-between gap-3 text-left hover:border-rose-400/70 hover:bg-slate-900/90 transition cursor-pointer';
+          const container = document.createElement('div');
+          container.className = 'wrong-report-row w-full rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-rose-400/50 transition';
 
-          const left = document.createElement('div');
-          left.className = 'flex items-center gap-3 min-w-0 flex-1';
+          const openBtn = document.createElement('button');
+          openBtn.type = 'button';
+          openBtn.className = 'flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer';
 
           const rank = document.createElement('span');
           rank.className = 'w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center text-sm font-black flex-shrink-0';
@@ -2160,22 +2807,174 @@
           qDiv.className = 'text-sm md:text-base font-bold text-white break-words min-w-0';
           qDiv.innerHTML = renderRichContent(row.question || '');
 
-          left.append(rank, qDiv);
+          openBtn.append(rank, qDiv);
+          openBtn.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
 
           const right = document.createElement('div');
-          right.className = 'flex items-center gap-2 flex-shrink-0';
+          right.className = 'flex items-center gap-2 flex-shrink-0 flex-wrap justify-end';
 
           const countBadge = document.createElement('span');
           countBadge.className = 'text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-full px-3 py-1 whitespace-nowrap';
-          countBadge.textContent = `ຜິດ ${Number(row.count || 0)} ຄັ້ງ`;
+          countBadge.textContent = `ຜິດ ${row.personalWrongCount} ຄັ້ງ (ລວມ ${row.wrongCount})`;
 
-          const eyeIcon = document.createElement('i');
-          eyeIcon.className = 'fa-solid fa-chevron-right text-slate-400 text-xs';
+          const clearBtn = document.createElement('button');
+          clearBtn.type = 'button';
+          clearBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/45 border border-amber-400/40 text-amber-300 text-xs font-black transition cursor-pointer flex items-center gap-1';
+          clearBtn.innerHTML = '<i class="fa-solid fa-eraser"></i><span>ລ້າງປະຫວັດ</span>';
+          clearBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            this.clearStudentQuestionWrongHistory(adminSelectedStudentId, adminActiveSubjectTab, row.id);
+          });
 
-          right.append(countBadge, eyeIcon);
-          btn.append(left, right);
-          btn.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
-          listEl.appendChild(btn);
+          right.append(countBadge, clearBtn);
+          container.append(openBtn, right);
+          listEl.appendChild(container);
+        });
+
+        typesetMathIn(listEl);
+      },
+
+      async showFullSubjectReport() {
+        const currScreen = this.getCurrentVisibleScreenId();
+        if (currScreen !== 'screen-full-report') {
+          previousScreenId = currScreen;
+        }
+        this.clearIntervals();
+        this.hideAllScreens();
+        this.updateHeaderBadge();
+        document.getElementById('screen-full-report').classList.remove('hidden');
+        publishPresenceSnapshot();
+
+        await this.refreshAdminCache();
+        await this.switchFullReportTab(fullReportSubjectTab);
+      },
+
+      backFromFullReport() {
+        if (previousScreenId === 'screen-admin' && currentUser && currentUser.isAdmin) {
+          this.showAdminPanel();
+        } else if (currentUser && !currentUser.isAdmin) {
+          this.showSubjects();
+        } else {
+          this.showHome();
+        }
+      },
+
+      async switchFullReportTab(subject) {
+        fullReportSubjectTab = subject;
+        const subjNames = { lao: "ພາສາລາວ", math: "ຄະນິດສາດ", sci: "ວິທະຍາສາດ" };
+        ['lao', 'math', 'sci'].forEach(key => {
+          const btn = document.getElementById(`full-report-tab-${key}`);
+          if (!btn) return;
+          btn.className = key === subject
+            ? 'flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-emerald-600 text-white transition'
+            : 'flex-1 py-3 px-4 rounded-xl text-sm font-bold bg-slate-800 text-slate-300 hover:bg-slate-700 transition';
+        });
+
+        await this.refreshAdminCache();
+        const rows = this.buildQuestionDataset(subject, true);
+        currentWrongReportList = rows;
+        wrongDetailSubjectKey = subject;
+        wrongDetailMetaLabel = `ລາຍງານທຸກຂໍ້ · ${subjNames[subject]}`;
+
+        const titleEl = document.getElementById('full-report-subject-title');
+        const countEl = document.getElementById('full-report-total-count');
+        if (titleEl) titleEl.innerText = `ວິຊາ: ${subjNames[subject]} (ລຽງແຕ່ຕົ້ນຈົນຈົບ)`;
+        if (countEl) countEl.innerText = `ທັງໝົດ ${rows.length} ຂໍ້`;
+
+        const listEl = document.getElementById('subject-full-report-list');
+        if (!listEl) return;
+
+        if (!rows.length) {
+          listEl.innerHTML = `<div class="text-center text-slate-400 py-10 bg-slate-950/50 rounded-2xl border border-slate-800">ບໍ່ມີຄຳຖາມໃນວິຊານີ້</div>`;
+          return;
+        }
+
+        listEl.innerHTML = '';
+        const labels = ['A', 'B', 'C', 'D'];
+
+        rows.forEach((row, idx) => {
+          const card = document.createElement('div');
+          card.className = 'wrong-report-row rounded-2xl p-4 space-y-3';
+
+          const topRow = document.createElement('div');
+          topRow.className = 'flex flex-wrap items-start justify-between gap-3';
+
+          const qTrigger = document.createElement('button');
+          qTrigger.type = 'button';
+          qTrigger.className = 'flex items-start gap-3 text-left flex-1 min-w-0 cursor-pointer group';
+
+          const qNum = document.createElement('span');
+          qNum.className = 'w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-300 border border-indigo-400/30 flex items-center justify-center text-sm font-black flex-shrink-0 mt-0.5';
+          qNum.innerText = String(idx + 1);
+
+          const qText = document.createElement('div');
+          qText.className = 'text-sm md:text-base font-bold text-white group-hover:text-amber-300 transition break-words min-w-0';
+          qText.innerHTML = renderRichContent(row.question || '');
+
+          qTrigger.append(qNum, qText);
+          qTrigger.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
+
+          const statsBtns = document.createElement('div');
+          statsBtns.className = 'flex items-center gap-2 flex-wrap flex-shrink-0';
+
+          const btnCorrect = document.createElement('button');
+          btnCorrect.type = 'button';
+          btnCorrect.className = 'text-xs font-black text-emerald-300 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 rounded-full px-3 py-1.5 cursor-pointer transition';
+          btnCorrect.textContent = `ຂໍ້ຖືກ: ${Number(row.correctCount || 0)} ຄັ້ງ`;
+          btnCorrect.addEventListener('click', () => {
+            this.showWrongReportDetailByIndex(idx);
+            this.openRespondentsOverlay('correct', row);
+          });
+
+          const btnWrong = document.createElement('button');
+          btnWrong.type = 'button';
+          btnWrong.className = 'text-xs font-black text-rose-300 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 rounded-full px-3 py-1.5 cursor-pointer transition';
+          btnWrong.textContent = `ຂໍ້ຜິດ: ${Number(row.wrongCount || 0)} ຄັ້ງ`;
+          btnWrong.addEventListener('click', () => {
+            this.showWrongReportDetailByIndex(idx);
+            this.openRespondentsOverlay('wrong', row);
+          });
+
+          statsBtns.append(btnCorrect, btnWrong);
+          topRow.append(qTrigger, statsBtns);
+          card.appendChild(topRow);
+
+          const choiceList = Array.isArray(row.choices) ? row.choices : [];
+          if (choiceList.length) {
+            const choicesGrid = document.createElement('div');
+            choicesGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1';
+
+            choiceList.forEach((choice, cIdx) => {
+              const isCorrect = valuesMatch(choice, row.correctAnswer);
+              const cCount = getChoiceCount(row, choice);
+              const cBtn = document.createElement('button');
+              cBtn.type = 'button';
+              cBtn.className = `w-full text-left px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between gap-2 transition cursor-pointer ${
+                isCorrect
+                  ? 'bg-emerald-950/50 border-emerald-500/50 text-emerald-200 hover:bg-emerald-900/50'
+                  : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-amber-400/50'
+              }`;
+
+              const leftChoice = document.createElement('div');
+              leftChoice.className = 'flex items-center gap-2 min-w-0 flex-1';
+              leftChoice.innerHTML = `<span class="w-5 h-5 rounded bg-black/30 flex items-center justify-center text-[11px] font-black flex-shrink-0">${labels[cIdx] || cIdx + 1}</span><div class="truncate">${renderRichContent(choice)}</div>`;
+
+              const countPill = document.createElement('span');
+              countPill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-black whitespace-nowrap flex-shrink-0';
+              countPill.textContent = `ຕອບ ${cCount} ຄັ້ງ`;
+
+              cBtn.append(leftChoice, countPill);
+              cBtn.addEventListener('click', () => {
+                this.showWrongReportDetailByIndex(idx);
+                this.openRespondentsOverlay('choice', row, choice, labels[cIdx] || String(cIdx + 1));
+              });
+              choicesGrid.appendChild(cBtn);
+            });
+
+            card.appendChild(choicesGrid);
+          }
+
+          listEl.appendChild(card);
         });
 
         typesetMathIn(listEl);
@@ -2232,6 +3031,7 @@
         document.getElementById('screen-quiz').classList.remove('hidden');
         this.startQuizTimer();
         this.renderCurrentQuestion();
+        publishPresenceSnapshot();
       },
 
       async checkCooldownStatusForUser(userObj) {
@@ -2300,6 +3100,7 @@
               currentQIndex++;
               this.renderCurrentQuestion();
             }
+            publishPresenceSnapshot();
           };
 
           const choiceContent = document.createElement('div');
@@ -2312,6 +3113,7 @@
 
         this.renderPaletteGrid();
         typesetMathIn(document.getElementById('screen-quiz'));
+        publishPresenceSnapshot();
       },
 
       async recordSubjectAttempt() {
@@ -2339,16 +3141,51 @@
       async saveGlobalQuestionStat(entry, isCorrect) {
         if (!activeSubject || !entry || !entry.id) return;
         const statRef = ref(db, `questionStats/${activeSubject}/${entry.id}`);
-        const cKey = isCorrect ? null : choiceKey(entry.selectedAnswer);
+        const cKey = choiceKey(entry.selectedAnswer);
+        const hasStudent = currentUser && !currentUser.isGuest && !currentUser.isAdmin;
+        const uidKey = hasStudent ? `id_${currentUser.id}` : null;
+        const studentName = hasStudent ? (currentUser.name || STUDENTS[currentUser.id] || uidKey) : null;
 
         await runTransaction(statRef, currentData => {
           const base = currentData || {};
           const prevWrongChoices = (base.wrongChoiceCounts && typeof base.wrongChoiceCounts === 'object')
             ? { ...base.wrongChoiceCounts }
             : {};
+          const prevChoiceCounts = (base.choiceCounts && typeof base.choiceCounts === 'object')
+            ? { ...base.choiceCounts }
+            : {};
+          const prevWrongResp = (base.wrongRespondents && typeof base.wrongRespondents === 'object')
+            ? { ...base.wrongRespondents }
+            : {};
+          const prevCorrectResp = (base.correctRespondents && typeof base.correctRespondents === 'object')
+            ? { ...base.correctRespondents }
+            : {};
+          const prevChoiceResp = (base.choiceRespondents && typeof base.choiceRespondents === 'object')
+            ? { ...base.choiceRespondents }
+            : {};
 
-          if (!isCorrect && cKey) {
+          if (entry.selectedAnswer !== undefined && entry.selectedAnswer !== null) {
+            prevChoiceCounts[cKey] = Number(prevChoiceCounts[cKey] || 0) + 1;
+            if (uidKey) {
+              const cMap = { ...(prevChoiceResp[cKey] || {}) };
+              const prevEntry = cMap[uidKey];
+              const prevCount = typeof prevEntry === 'number' ? prevEntry : Number((prevEntry && prevEntry.count) || 0);
+              cMap[uidKey] = { name: studentName, count: prevCount + 1 };
+              prevChoiceResp[cKey] = cMap;
+            }
+          }
+
+          if (!isCorrect) {
             prevWrongChoices[cKey] = Number(prevWrongChoices[cKey] || 0) + 1;
+            if (uidKey) {
+              const wEntry = prevWrongResp[uidKey];
+              const prevW = typeof wEntry === 'number' ? wEntry : Number((wEntry && wEntry.count) || 0);
+              prevWrongResp[uidKey] = { name: studentName, count: prevW + 1 };
+            }
+          } else if (uidKey) {
+            const rEntry = prevCorrectResp[uidKey];
+            const prevC = typeof rEntry === 'number' ? rEntry : Number((rEntry && rEntry.count) || 0);
+            prevCorrectResp[uidKey] = { name: studentName, count: prevC + 1 };
           }
 
           return {
@@ -2356,7 +3193,11 @@
             question: entry.question,
             choices: entry.choices,
             correctAnswer: entry.correctAnswer,
+            choiceCounts: prevChoiceCounts,
             wrongChoiceCounts: prevWrongChoices,
+            wrongRespondents: prevWrongResp,
+            correctRespondents: prevCorrectResp,
+            choiceRespondents: prevChoiceResp,
             correctCount: Number(base.correctCount || 0) + (isCorrect ? 1 : 0),
             wrongCount: Number(base.wrongCount || 0) + (isCorrect ? 0 : 1),
             updatedAt: Date.now()
@@ -2372,6 +3213,7 @@
         let hasWrong = false;
         let hasUnanswered = false;
         const wrongEntries = [];
+        const correctEntries = [];
         const statPromises = [];
 
         for (let i = 0; i < 30; i++) {
@@ -2391,37 +3233,64 @@
             wrongEntries.push(entry);
             statPromises.push(this.saveGlobalQuestionStat(entry, false));
           } else {
-            statPromises.push(this.saveGlobalQuestionStat({
+            const entry = {
               id: qId,
               question: qItem.question,
               choices: qItem.choices,
               correctAnswer: qItem.answer,
               selectedAnswer: userAnswers[i]
-            }, true));
+            };
+            correctEntries.push(entry);
+            statPromises.push(this.saveGlobalQuestionStat(entry, true));
           }
         }
 
-        if (statPromises.length) {
+        const studentPromises = [];
+        if (currentUser && !currentUser.isGuest && !currentUser.isAdmin) {
+          wrongEntries.forEach(entry => studentPromises.push(this.saveWrongAnswerReport(entry)));
+          correctEntries.forEach(entry => studentPromises.push(this.saveCorrectAnswerReport(entry)));
+        }
+
+        if (statPromises.length || studentPromises.length) {
           try {
-            await Promise.all(statPromises);
+            await Promise.all([...statPromises, ...studentPromises]);
           } catch (err) {
-            console.error('Global question stats save failed:', err);
+            console.error('Quiz report save failed:', err);
           }
         }
 
         if (hasWrong || hasUnanswered) {
-          if (wrongEntries.length && currentUser && !currentUser.isGuest && !currentUser.isAdmin) {
-            try {
-              await Promise.all(wrongEntries.map(entry => this.saveWrongAnswerReport(entry)));
-            } catch (err) {
-              console.error('Wrong-answer report save failed:', err);
-            }
-          }
           this.handleQuizFailure(hasWrong ? "ທ່ານຕອບຄຳຖາມຜິດ!" : "ທ່ານຕອບຄຳຖາມບໍ່ຄົບ 30 ຂໍ້!");
         } else {
           this.handleQuizVictory();
         }
         this._submittingQuiz = false;
+      },
+
+      async saveCorrectAnswerReport(entry) {
+        if (!currentUser || currentUser.isGuest || currentUser.isAdmin || !activeSubject) return;
+        const reportRef = ref(db, `students/id_${currentUser.id}/correctReports/${activeSubject}/${entry.id}`);
+        await runTransaction(reportRef, currentData => {
+          if (currentData === null) {
+            return {
+              questionId: entry.id,
+              question: entry.question,
+              choices: entry.choices,
+              correctAnswer: entry.correctAnswer,
+              count: 1,
+              updatedAt: Date.now()
+            };
+          }
+          return {
+            ...currentData,
+            questionId: entry.id,
+            question: entry.question,
+            choices: entry.choices,
+            correctAnswer: entry.correctAnswer,
+            count: Number(currentData.count || 0) + 1,
+            updatedAt: Date.now()
+          };
+        });
       },
 
       async saveWrongAnswerReport(entry) {
@@ -2468,6 +3337,7 @@
         document.getElementById('screen-wrong-report').classList.remove('hidden');
         document.getElementById('wrong-report-user').innerText = `${currentUser.name} · ID: ${currentUser.id}`;
         document.getElementById('wrong-report-detail').classList.add('hidden');
+        publishPresenceSnapshot();
         await this.switchWrongReportTab(activeWrongReportTab);
       },
 
@@ -2490,6 +3360,7 @@
 
           wrongReportCache[subject] = rows;
           currentWrongReportList = rows;
+          wrongDetailSubjectKey = subject;
           wrongDetailMetaLabel = `${currentUser.name} · ${subjNames[subject]}`;
 
           document.getElementById('wrong-report-total').innerText = `${rows.length} ຂໍ້`;
@@ -2539,20 +3410,137 @@
         this.renderWrongReportDetailModal(row);
       },
 
+      closeRespondentsOverlay() {
+        const modal = document.getElementById('respondents-overlay-modal');
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        }
+      },
+
+      openRespondentsOverlay(mode, row, choiceValue = null, choiceLetter = '') {
+        const modal = document.getElementById('respondents-overlay-modal');
+        const subtitleEl = document.getElementById('respondents-overlay-subtitle');
+        const titleEl = document.getElementById('respondents-overlay-title');
+        const listEl = document.getElementById('respondents-overlay-list');
+        if (!modal || !titleEl || !listEl) return;
+
+        let entries = [];
+        if (subtitleEl) {
+          subtitleEl.innerText = wrongDetailMetaLabel || 'ລາຍຊື່ຜູ້ຕອບ';
+        }
+
+        if (mode === 'correct') {
+          entries = getRespondentEntries(row.correctRespondents);
+          titleEl.innerHTML = `<i class="fa-solid fa-check-circle text-emerald-400 mr-1.5"></i>ຜູ້ຕອບຖືກຂໍ້ນີ້ (${entries.length} ຄົນ)`;
+        } else if (mode === 'wrong') {
+          entries = getRespondentEntries(row.wrongRespondents);
+          titleEl.innerHTML = `<i class="fa-solid fa-times-circle text-rose-400 mr-1.5"></i>ຜູ້ຕອບຜິດຂໍ້ນີ້ (${entries.length} ຄົນ)`;
+        } else if (mode === 'choice') {
+          const cKey = choiceKey(choiceValue);
+          const mapObj = (row.choiceRespondents && row.choiceRespondents[cKey]) || {};
+          entries = getRespondentEntries(mapObj);
+          titleEl.innerHTML = `<i class="fa-solid fa-users text-amber-300 mr-1.5"></i>ຜູ້ຕອບຕົວເລືອກ ${escapeHtml(choiceLetter)} (${entries.length} ຄົນ)`;
+        }
+
+        const isAdmin = !!(currentUser && currentUser.isAdmin);
+        const subjKey = wrongDetailSubjectKey || adminActiveSubjectTab;
+
+        if (!entries.length) {
+          listEl.innerHTML = `<div class="text-center text-slate-400 py-6 bg-slate-950/70 rounded-2xl border border-slate-800 text-sm">ຍັງບໍ່ມີລາຍຊື່ຜູ້ຕອບບັນທຶກໄວ້</div>`;
+        } else {
+          listEl.innerHTML = '';
+          entries.forEach((item, idx) => {
+            const itemBox = document.createElement('div');
+            itemBox.className = 'px-4 py-3 rounded-2xl bg-slate-950/85 border border-slate-800 flex items-center justify-between gap-3';
+
+            const leftInfo = document.createElement('div');
+            leftInfo.className = 'flex items-center gap-2.5 min-w-0';
+            leftInfo.innerHTML = `
+              <span class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-xs font-black flex-shrink-0">${idx + 1}</span>
+              <span class="text-xs font-black text-amber-400 flex-shrink-0">[${escapeHtml(String(item.idNum || item.uid))}]</span>
+              <span class="text-sm font-bold text-white truncate">${escapeHtml(item.name)}</span>
+            `;
+
+            const rightWrap = document.createElement('div');
+            rightWrap.className = 'flex items-center gap-2 flex-shrink-0';
+
+            const countSpan = document.createElement('span');
+            countSpan.className = 'px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-black whitespace-nowrap';
+            countSpan.textContent = `${item.count} ຄັ້ງ`;
+            rightWrap.appendChild(countSpan);
+
+            const isWrongChoice = mode === 'choice' && !valuesMatch(choiceValue, row.correctAnswer);
+            if (isAdmin && item.idNum >= 1 && item.idNum <= 17 && (mode === 'wrong' || isWrongChoice)) {
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'px-2.5 py-1 rounded-xl bg-amber-600/25 hover:bg-amber-600/45 border border-amber-400/40 text-amber-300 text-xs font-black transition cursor-pointer flex items-center gap-1';
+              delBtn.innerHTML = '<i class="fa-solid fa-eraser"></i><span>ລ້າງປະຫວັດ</span>';
+              delBtn.addEventListener('click', () => {
+                this.clearStudentQuestionWrongHistory(item.idNum, subjKey, row.id, async () => {
+                  const updatedRows = this.buildQuestionDataset(subjKey, !document.getElementById('screen-full-report').classList.contains('hidden'));
+                  const updatedRow = updatedRows.find(r => r.id === row.id);
+                  if (updatedRow) {
+                    const idxInList = currentWrongReportList.findIndex(r => r.id === row.id);
+                    if (idxInList >= 0) {
+                      currentWrongReportList[idxInList] = updatedRow;
+                      currentWrongReportIndex = idxInList;
+                    }
+                    this.renderWrongReportDetailModal(updatedRow);
+                    this.openRespondentsOverlay(mode, updatedRow, choiceValue, choiceLetter);
+                  } else {
+                    this.closeRespondentsOverlay();
+                  }
+                });
+              });
+              rightWrap.appendChild(delBtn);
+            }
+
+            itemBox.append(leftInfo, rightWrap);
+            listEl.appendChild(itemBox);
+          });
+        }
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      },
+
       renderWrongReportDetailModal(row) {
-        lastWrongReportViewed = { subject: currentUser && currentUser.isAdmin ? adminActiveSubjectTab : activeWrongReportTab, id: row.id };
+        const subjKey = wrongDetailSubjectKey || (currentUser && currentUser.isAdmin ? adminActiveSubjectTab : activeWrongReportTab);
+        lastWrongReportViewed = { subject: subjKey, id: row.id };
+        this.closeRespondentsOverlay();
 
         const metaEl = document.getElementById('wrong-detail-meta');
         if (metaEl) metaEl.innerText = wrongDetailMetaLabel || '';
 
         const countEl = document.getElementById('wrong-detail-count');
+        const wCount = Number(row.wrongCount !== undefined ? row.wrongCount : (row.count || 0));
+        const cCount = Number(row.correctCount || 0);
         if (countEl) {
-          const wCount = Number(row.wrongCount !== undefined ? row.wrongCount : (row.count || 0));
           if (row.correctCount !== undefined) {
-            const cCount = Number(row.correctCount || 0);
             countEl.innerText = `ຕອບຖືກ ${cCount} ຄັ້ງ · ຕອບຜິດ ${wCount} ຄັ້ງ`;
           } else {
             countEl.innerText = `ຕອບຜິດທັງໝົດ ${wCount} ຄັ້ງ`;
+          }
+        }
+
+        const respBar = document.getElementById('wrong-detail-respondents-bar');
+        if (respBar) {
+          respBar.innerHTML = '';
+          if (row.correctRespondents || row.wrongRespondents) {
+            const btnC = document.createElement('button');
+            btnC.type = 'button';
+            btnC.className = 'px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-400/40 text-emerald-300 text-xs font-black cursor-pointer transition';
+            btnC.innerHTML = `<i class="fa-solid fa-user-check mr-1"></i>ເບິ່ງຜູ້ຕອບຖືກ (${cCount} ຄັ້ງ)`;
+            btnC.addEventListener('click', () => this.openRespondentsOverlay('correct', row));
+
+            const btnW = document.createElement('button');
+            btnW.type = 'button';
+            btnW.className = 'px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/35 border border-rose-400/40 text-rose-300 text-xs font-black cursor-pointer transition';
+            btnW.innerHTML = `<i class="fa-solid fa-user-xmark mr-1"></i>ເບິ່ງຜູ້ຕອບຜິດ (${wCount} ຄັ້ງ)`;
+            btnW.addEventListener('click', () => this.openRespondentsOverlay('wrong', row));
+
+            respBar.append(btnC, btnW);
           }
         }
 
@@ -2572,18 +3560,19 @@
 
           choiceList.forEach((choice, idx) => {
             const isCorrect = valuesMatch(choice, row.correctAnswer);
-            const wrongCountOnChoice = isCorrect ? 0 : getWrongCountForChoice(row, choice);
-            const isWrongChoice = !isCorrect && wrongCountOnChoice > 0;
+            const countOnChoice = getChoiceCount(row, choice);
+            const isWrongChoice = !isCorrect && countOnChoice > 0;
 
-            let stateClass = 'bg-slate-900 border-slate-800 text-slate-300';
+            let stateClass = 'bg-slate-900 border-slate-800 text-slate-300 hover:border-amber-400/50';
             if (isCorrect) {
               stateClass = 'wrong-report-correct';
             } else if (isWrongChoice) {
               stateClass = 'wrong-report-choice-wrong';
             }
 
-            const option = document.createElement('div');
-            option.className = `w-full text-left p-4 rounded-2xl border-2 font-bold transition-all flex items-start justify-between gap-3 ${stateClass}`;
+            const option = document.createElement('button');
+            option.type = 'button';
+            option.className = `w-full text-left p-4 rounded-2xl border-2 font-bold transition-all flex items-start justify-between gap-3 cursor-pointer ${stateClass}`;
 
             const leftPart = document.createElement('div');
             leftPart.className = 'flex items-start gap-2.5 flex-grow min-w-0';
@@ -2602,14 +3591,18 @@
             if (isCorrect) {
               const badge = document.createElement('span');
               badge.className = 'text-xs font-black bg-black/30 text-emerald-200 border border-emerald-300/50 rounded-full px-2.5 py-1 whitespace-nowrap flex-shrink-0';
-              badge.innerHTML = '<i class="fa-solid fa-check mr-1"></i>ຖືກຕ້ອງ';
+              badge.innerHTML = `<i class="fa-solid fa-check mr-1"></i>ຖືກ (${countOnChoice} ຄັ້ງ)`;
               option.appendChild(badge);
-            } else if (isWrongChoice) {
+            } else {
               const badge = document.createElement('span');
               badge.className = 'text-xs font-black bg-black/35 text-rose-100 border border-rose-300/50 rounded-full px-2.5 py-1 whitespace-nowrap flex-shrink-0';
-              badge.innerText = `ຜິດ ${wrongCountOnChoice} ຄັ້ງ`;
+              badge.innerText = `ຕອບ ${countOnChoice} ຄັ້ງ`;
               option.appendChild(badge);
             }
+
+            option.addEventListener('click', () => {
+              this.openRespondentsOverlay('choice', row, choice, labels[idx] || String(idx + 1));
+            });
 
             choices.appendChild(option);
           });
@@ -2648,6 +3641,7 @@
       },
 
       closeWrongReportDetail() {
+        this.closeRespondentsOverlay();
         const detail = document.getElementById('wrong-report-detail');
         if (detail) {
           detail.classList.add('hidden');
@@ -2758,14 +3752,17 @@
       },
 
       async showDiligence() {
+        const currScreen = this.getCurrentVisibleScreenId();
+        if (currScreen !== 'screen-diligence') {
+          previousScreenId = currScreen;
+        }
         this.clearIntervals();
         this.hideAllScreens();
 
-        document.getElementById('screen-diligence')
-          .classList.remove('hidden');
+        document.getElementById('screen-diligence').classList.remove('hidden');
+        publishPresenceSnapshot();
 
         const tbody = document.getElementById('diligence-tbody');
-
         tbody.innerHTML = `
           <tr>
             <td colspan="7" class="p-6 text-center text-slate-400">
@@ -2829,13 +3826,19 @@
       },
 
       async showLeaderboard() {
+        const currScreen = this.getCurrentVisibleScreenId();
+        if (currScreen !== 'screen-leaderboard') {
+          previousScreenId = currScreen;
+        }
         this.hideAllScreens();
         document.getElementById('screen-leaderboard').classList.remove('hidden');
+        publishPresenceSnapshot();
         await this.switchLeaderboardTab(activeLeaderboardTab);
       },
 
       async switchLeaderboardTab(subjectKey) {
         activeLeaderboardTab = subjectKey;
+        publishPresenceSnapshot();
         ['lao', 'math', 'sci'].forEach(key => {
           const btn = document.getElementById(`tab-btn-${key}`);
           btn.className = key === subjectKey ? "py-2.5 px-4 font-bold text-sm text-amber-400 border-b-2 border-amber-400 transition" : "py-2.5 px-4 font-bold text-sm text-slate-400 hover:text-white border-b-2 border-transparent transition";
@@ -2902,6 +3905,8 @@
         modal.classList.remove('show');
       };
     }
+
+    startPresenceSubscription();
   </script>
 </body>
 </html>
