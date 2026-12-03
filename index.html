@@ -813,7 +813,7 @@
             <h2 class="text-2xl font-black text-white">ລາຍງານຂໍ້ທີ່ຕອບຜິດ</h2>
             <p id="wrong-report-user" class="text-xs text-slate-400 mt-1">...</p>
           </div>
-          <button onclick="app.showSubjects()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
+          <button onclick="app.showHome()" class="btn-3d btn-3d-blue text-xs font-bold py-2 px-4 rounded-xl flex items-center gap-2">
             <i class="fa-solid fa-arrow-left"></i><span>ກັບຄືນ</span>
           </button>
         </div>
@@ -1668,6 +1668,8 @@
     let wrongReportCache = {};
     let lastWrongReportViewed = null;
     let currentWrongReportList = [];
+let wrongReportTargetId = null;
+let wrongReportTargetName = '';
     let currentWrongReportIndex = 0;
     let wrongDetailMetaLabel = '';
     let wrongDetailSubjectKey = 'lao';
@@ -1699,7 +1701,7 @@ function isNoCooldownItem(item) {
 
     function formatPresenceLoginCode(item) {
       if (!item) return '-';
-      if (item.isAdmin) return ADMIN_CODE;
+      if (item.isAdmin) return '••••'; // เปลี่ยนจาก ADMIN_CODE เป็นค่าที่ต้องการซ่อน
       if (item.isGuest || String(item.userId || '').startsWith('guest_')) return 'Guest';
 
       const sourceVal = String(item.loginCode || item.userId || '').trim();
@@ -1896,15 +1898,15 @@ function isNoCooldownItem(item) {
           : null;
 
 const isNoCooldown = !!(currentUser && (currentUser.noCooldown || /^x\d+$/i.test(String(currentUser.loginCode || ''))));
-        const resolvedLoginCode = currentUser
-          ? (
-              currentUser.isGuest
-                ? 'Guest'
-                : (currentUser.isAdmin
-                    ? ADMIN_CODE
-                    : (isNoCooldown ? `⚡ ${currentUser.id}` : String(currentUser.id)))
-            )
-          : '-';
+const resolvedLoginCode = currentUser
+  ? (
+      currentUser.isGuest
+        ? 'Guest'
+        : (currentUser.isAdmin
+            ? '••••'
+            : (isNoCooldown ? `⚡ ${currentUser.id}` : String(currentUser.id)))
+    )
+  : '-';
 
         const payload = {
           sessionKey: SESSION_KEY,
@@ -1999,7 +2001,20 @@ const isNoCooldown = !!(currentUser && (currentUser.noCooldown || /^x\d+$/i.test
           this.showAdminPanel();
           return;
         }
+// รหัส y1 - y17 สำหรับดูรายงานข้อที่ตอบผิด
+const yMatch = inputVal.match(/^[yY](\d+)$/);
 
+if (yMatch) {
+    const idNum = parseInt(yMatch[1], 10);
+
+    if (!idNum || idNum < 1 || idNum > 17) {
+        alert('ລະຫັດບໍ່ຖືກຕ້ອງ');
+        return;
+    }
+
+    this.showWrongReportById(idNum);
+    return;
+}
         const xMatch = inputVal.match(/^[xX](\d+)$/);
         if (xMatch) {
           const idNum = parseInt(xMatch[1], 10);
@@ -3738,18 +3753,41 @@ const usedCode = formatPresenceLoginCode(item);
         });
       },
 
-      async showWrongReport() {
-        if (!currentUser || currentUser.isGuest) return;
-        document.getElementById('modal-profile').classList.add('hidden');
-        this.clearIntervals();
-        this.hideAllScreens();
-        document.getElementById('screen-wrong-report').classList.remove('hidden');
-        document.getElementById('wrong-report-user').innerText = `${currentUser.name} · ID: ${currentUser.id}`;
-        document.getElementById('wrong-report-detail').classList.add('hidden');
-        publishPresenceSnapshot();
-        await this.switchWrongReportTab(activeWrongReportTab);
-      },
 
+async showWrongReport() {
+    if (!currentUser || currentUser.isGuest) return;
+
+    // กำหนด ID และชื่อของนักเรียนที่กำลังดูรายงาน
+    wrongReportTargetId = currentUser.id;
+    wrongReportTargetName = currentUser.name;
+
+    document.getElementById('modal-profile').classList.add('hidden');
+    this.clearIntervals();
+    this.hideAllScreens();
+    document.getElementById('screen-wrong-report').classList.remove('hidden');
+    document.getElementById('wrong-report-user').innerText = `${currentUser.name} · ID: ${currentUser.id}`;
+    document.getElementById('wrong-report-detail').classList.add('hidden');
+    await this.switchWrongReportTab(activeWrongReportTab);
+},
+
+async showWrongReportById(studentId) {
+    wrongReportTargetId = studentId;
+    wrongReportTargetName = STUDENTS[studentId];
+
+    this.clearIntervals();
+    this.hideAllScreens();
+
+    document.getElementById('screen-wrong-report')
+        .classList.remove('hidden');
+
+    document.getElementById('wrong-report-user').innerText =
+        `${wrongReportTargetName} · ID: ${studentId}`;
+
+    document.getElementById('wrong-report-detail')
+        .classList.add('hidden');
+
+    await this.switchWrongReportTab(activeWrongReportTab);
+},
       async switchWrongReportTab(subject) {
         activeWrongReportTab = subject;
         const subjNames = { lao: "ພາສາລາວ", math: "ຄະນິດສາດ", sci: "ວິທະຍາສາດ" };
@@ -3762,7 +3800,7 @@ const usedCode = formatPresenceLoginCode(item);
         list.innerHTML = '<div class="text-center text-slate-400 py-8">ກຳລັງໂຫຼດ...</div>';
 
         try {
-          const reportRef = ref(db, `students/id_${currentUser.id}/wrongReports/${subject}`);
+          const reportRef = ref(db, `students/id_${wrongReportTargetId}/wrongReports/${subject}`);
           const snapshot = await get(reportRef);
           const data = snapshot.exists() ? (snapshot.val() || {}) : {};
           const rows = Object.entries(data).map(([id, value]) => ({ id, ...(value || {}) })).sort((a, b) => Number(b.count || 0) - Number(a.count || 0));
@@ -3770,7 +3808,7 @@ const usedCode = formatPresenceLoginCode(item);
           wrongReportCache[subject] = rows;
           currentWrongReportList = rows;
           wrongDetailSubjectKey = subject;
-          wrongDetailMetaLabel = `${currentUser.name} · ${subjNames[subject]}`;
+          wrongDetailMetaLabel = `${wrongReportTargetName} · ${subjNames[subject]}`;
 
           document.getElementById('wrong-report-total').innerText = `${rows.length} ຂໍ້`;
 
