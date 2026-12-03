@@ -3056,6 +3056,99 @@ const usedCode = formatPresenceLoginCode(item);
         );
       },
 
+      async clearStudentQuestionCorrectHistory(studentId, subject, qId, onAfterClear = null) {
+        if (!currentUser || !currentUser.isAdmin) return;
+
+        const studentName = STUDENTS[studentId] || `ID ${studentId}`;
+
+        showCustomConfirm(
+          `ຕ້ອງການລ້າງປະຫວັດຕອບຖືກຂໍ້ນີ້ຂອງ ${studentName} ບໍ?`,
+          async () => {
+            try {
+              const uid = `id_${studentId}`;
+
+              // ลบประวัติตอบถูกของนักเรียน
+              const correctRef = ref(
+                db,
+                `students/${uid}/correctReports/${subject}/${qId}`
+              );
+
+              const snap = await get(correctRef);
+              const oldVal = snap.exists() ? (snap.val() || {}) : {};
+              const removedCount = Number(oldVal.count || 0);
+
+              if (removedCount <= 0) return;
+
+              await remove(correctRef);
+
+              // ปรับสถิติรวมของคำถาม
+              const statRef = ref(db, `questionStats/${subject}/${qId}`);
+
+              await runTransaction(statRef, curr => {
+                if (!curr) return curr;
+
+                const correctResp = { ...(curr.correctRespondents || {}) };
+                const entry = correctResp[uid];
+
+                const respCount = typeof entry === 'number'
+                  ? entry
+                  : Number((entry && entry.count) || 0);
+
+                const effectiveRemove = Math.max(removedCount, respCount);
+
+                delete correctResp[uid];
+
+                const correctCount = Math.max(
+                  0,
+                  Number(curr.correctCount || 0) - effectiveRemove
+                );
+
+                const nextChoiceCounts = { ...(curr.choiceCounts || {}) };
+                const nextChoiceResp = { ...(curr.choiceRespondents || {}) };
+
+                const ansKey = choiceKey(oldVal.correctAnswer);
+
+                if (ansKey !== undefined && ansKey !== null) {
+                  nextChoiceCounts[ansKey] = Math.max(
+                    0,
+                    Number(nextChoiceCounts[ansKey] || 0) - effectiveRemove
+                  );
+
+                  if (nextChoiceResp[ansKey]) {
+                    const updatedMap = { ...nextChoiceResp[ansKey] };
+                    delete updatedMap[uid];
+                    nextChoiceResp[ansKey] = updatedMap;
+                  }
+                }
+
+                return {
+                  ...curr,
+                  correctCount,
+                  correctRespondents: correctResp,
+                  choiceCounts: nextChoiceCounts,
+                  choiceRespondents: nextChoiceResp,
+                  updatedAt: Date.now()
+                };
+              });
+
+              await this.refreshAdminCache();
+              this.populateAdminStudentSelect();
+              this.renderAdminWrongList();
+
+              if (typeof onAfterClear === 'function') {
+                await onAfterClear();
+              }
+
+            } catch (err) {
+              console.error("Clear correct history error:", err);
+              alert("ລ້າງປະຫວັດບໍ່ສຳເລັດ");
+            }
+          },
+          "ຢືນຢັນລ້າງປະຫວັດ",
+          "🧹"
+        );
+      },
+
       renderAdminWrongList() {
         const subjNames = { lao: "ພາສາລາວ", math: "ຄະນິດສາດ", sci: "ວິທະຍາສາດ" };
         const infoEl = document.getElementById('admin-selected-student-info');
@@ -3894,13 +3987,18 @@ async showWrongReportById(studentId) {
             rightWrap.appendChild(countSpan);
 
             const isWrongChoice = mode === 'choice' && !valuesMatch(choiceValue, row.correctAnswer);
-            if (isAdmin && item.idNum >= 1 && item.idNum <= 17 && (mode === 'wrong' || isWrongChoice)) {
+            if (isAdmin && item.idNum >= 1 && item.idNum <= 17 &&
+    (mode === 'wrong' || mode === 'correct' || isWrongChoice)) {
               const delBtn = document.createElement('button');
               delBtn.type = 'button';
               delBtn.className = 'px-2.5 py-1 rounded-xl bg-amber-600/25 hover:bg-amber-600/45 border border-amber-400/40 text-amber-300 text-xs font-black transition cursor-pointer flex items-center gap-1';
               delBtn.innerHTML = '<i class="fa-solid fa-eraser"></i><span>ລ້າງປະຫວັດ</span>';
               delBtn.addEventListener('click', () => {
-                this.clearStudentQuestionWrongHistory(item.idNum, subjKey, row.id, async () => {
+                const clearFunction = mode === 'correct'
+  ? this.clearStudentQuestionCorrectHistory
+  : this.clearStudentQuestionWrongHistory;
+
+clearFunction.call(this, item.idNum, subjKey, row.id, async () => {
                   const updatedRows = this.buildQuestionDataset(subjKey, !document.getElementById('screen-full-report').classList.contains('hidden'));
                   const updatedRow = updatedRows.find(r => r.id === row.id);
                   if (updatedRow) {
