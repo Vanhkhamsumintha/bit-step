@@ -949,7 +949,15 @@
               <p class="text-xs text-slate-400">ກົດລ້າງປະຫວັດຂໍ້ໃດຂໍ້ໜຶ່ງຂອງຄົນໃດຄົນໜຶ່ງ ຍອດລວມຂອງຂໍ້ນັ້ນຈະຫັກລົບອອກທັນທີ</p>
             </div>
           </div>
+<button
+  onclick="app.resetAllData()"
+  class="py-2 px-4 rounded-xl text-sm font-black
+  bg-rose-600 hover:bg-rose-700 text-white
+  border border-rose-400 transition flex items-center gap-2">
 
+  <i class="fa-solid fa-trash-can"></i>
+  <span>ລຶບລ້າງຂໍ້ມູນທັງໝົດ</span>
+</button>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="app.showOnlineUsers()"
               class="py-2 px-3.5 rounded-xl text-xs font-black bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-300 border border-cyan-400/40 transition flex items-center gap-1.5">
@@ -1767,18 +1775,29 @@ function isNoCooldownItem(item) {
       return 0;
     }
 
-    function getRespondentEntries(mapObj) {
-      if (!mapObj || typeof mapObj !== 'object') return [];
-      return Object.entries(mapObj)
-        .map(([uid, info]) => {
-          const idNum = Number(String(uid).replace(/^id_/, ''));
-          const name = (info && info.name) || STUDENTS[idNum] || uid;
-          const count = typeof info === 'number' ? info : Number((info && info.count) || 1);
-          return { uid, idNum, name, count };
-        })
-        .filter(item => item.count > 0)
-        .sort((a, b) => (b.count - a.count) || (a.idNum - b.idNum));
-    }
+function getRespondentEntries(mapObj) {
+  if (!mapObj || typeof mapObj !== 'object') return [];
+
+  return Object.entries(mapObj)
+    .map(([uid, info]) => {
+      // รองรับรหัสนักเรียนทั้งรูปแบบ id_2 และ 2
+      const match = String(uid).match(/(?:^id_)?(\d+)$/);
+      const idNum = match ? Number(match[1]) : NaN;
+
+      const name =
+        (info && info.name) ||
+        STUDENTS[idNum] ||
+        uid;
+
+      const count = typeof info === 'number'
+        ? info
+        : Number((info && info.count) || 1);
+
+      return { uid, idNum, name, count };
+    })
+    .filter(item => item.count > 0)
+    .sort((a, b) => (b.count - a.count) || (a.idNum - b.idNum));
+}
 
     function highlightJson(jsonText) {
       return String(jsonText).replace(
@@ -2742,7 +2761,48 @@ const usedCode = formatPresenceLoginCode(item);
         }
         this.renderAdminWrongList();
       },
+async resetAllData() {
+    if (!currentUser || !currentUser.isAdmin) {
+        alert("ไม่มีสิทธิ์ใช้งาน");
+        return;
+    }
 
+    showCustomConfirm(
+        "⚠️ ຄໍາເຕືອນ!\n\n" +
+        "ເຈົ້າຕ້ອງການຈະລົບຂໍ້ມູນທັງໝົດ\n" +
+        "ຕ້ອງການດໍາເນີນການຕໍ່ ຫຼື ບໍ່?",
+        async () => {
+            try {
+                await Promise.all([
+                    remove(ref(db, 'students')),
+                    remove(ref(db, 'questionStats'))
+                ]);
+
+                adminStudentsCache = {};
+                adminQuestionStatsCache = {};
+                if (typeof wrongReportCache !== "undefined") wrongReportCache = {};
+                if (typeof currentWrongReportList !== "undefined") currentWrongReportList = [];
+
+                if (typeof this.refreshAdminCache === "function") {
+                    await this.refreshAdminCache();
+                }
+                if (typeof this.populateAdminStudentSelect === "function") {
+                    this.populateAdminStudentSelect();
+                }
+                if (typeof this.renderAdminWrongList === "function") {
+                    this.renderAdminWrongList();
+                }
+
+                alert("ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว!");
+            } catch (error) {
+                console.error("Reset error:", error);
+                alert("เกิดข้อผิดพลาดในการล้างข้อมูล: " + (error.message || error));
+            }
+        },
+        "ຢືນຢັນການລ້າງຂໍ້ມູນທັງໝົດ",
+        "⚠️"
+    );
+},
       switchAdminSubjectTab(subject) {
         adminActiveSubjectTab = subject;
         ['lao', 'math', 'sci'].forEach(key => {
@@ -3056,7 +3116,7 @@ const usedCode = formatPresenceLoginCode(item);
         );
       },
 
-      async clearStudentQuestionCorrectHistory(studentId, subject, qId, onAfterClear = null) {
+async clearStudentQuestionCorrectHistory(studentId, subject, qId, onAfterClear = null) {
         if (!currentUser || !currentUser.isAdmin) return;
 
         const studentName = STUDENTS[studentId] || `ID ${studentId}`;
@@ -3066,13 +3126,7 @@ const usedCode = formatPresenceLoginCode(item);
           async () => {
             try {
               const uid = `id_${studentId}`;
-
-              // ลบประวัติตอบถูกของนักเรียน
-              const correctRef = ref(
-                db,
-                `students/${uid}/correctReports/${subject}/${qId}`
-              );
-
+              const correctRef = ref(db, `students/${uid}/correctReports/${subject}/${qId}`);
               const snap = await get(correctRef);
               const oldVal = snap.exists() ? (snap.val() || {}) : {};
               const removedCount = Number(oldVal.count || 0);
@@ -3081,19 +3135,15 @@ const usedCode = formatPresenceLoginCode(item);
 
               await remove(correctRef);
 
-              // ปรับสถิติรวมของคำถาม
               const statRef = ref(db, `questionStats/${subject}/${qId}`);
-
               await runTransaction(statRef, curr => {
                 if (!curr) return curr;
 
                 const correctResp = { ...(curr.correctRespondents || {}) };
                 const entry = correctResp[uid];
-
                 const respCount = typeof entry === 'number'
                   ? entry
                   : Number((entry && entry.count) || 0);
-
                 const effectiveRemove = Math.max(removedCount, respCount);
 
                 delete correctResp[uid];
@@ -3106,15 +3156,15 @@ const usedCode = formatPresenceLoginCode(item);
                 const nextChoiceCounts = { ...(curr.choiceCounts || {}) };
                 const nextChoiceResp = { ...(curr.choiceRespondents || {}) };
 
-                const ansKey = choiceKey(oldVal.correctAnswer);
-
-                if (ansKey !== undefined && ansKey !== null) {
+                const targetAns = oldVal.correctAnswer || curr.correctAnswer;
+                if (targetAns !== undefined && targetAns !== null && targetAns !== '') {
+                  const ansKey = choiceKey(targetAns);
                   nextChoiceCounts[ansKey] = Math.max(
                     0,
                     Number(nextChoiceCounts[ansKey] || 0) - effectiveRemove
                   );
 
-                  if (nextChoiceResp[ansKey]) {
+                  if (nextChoiceResp[ansKey] && typeof nextChoiceResp[ansKey] === 'object') {
                     const updatedMap = { ...nextChoiceResp[ansKey] };
                     delete updatedMap[uid];
                     nextChoiceResp[ansKey] = updatedMap;
@@ -3133,12 +3183,19 @@ const usedCode = formatPresenceLoginCode(item);
 
               await this.refreshAdminCache();
               this.populateAdminStudentSelect();
-              this.renderAdminWrongList();
+              if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+                this.renderAdminWrongList();
+              }
+              if (!document.getElementById('screen-full-report').classList.contains('hidden')) {
+                await this.switchFullReportTab(fullReportSubjectTab);
+              }
+              if (!document.getElementById('screen-public-ranking').classList.contains('hidden')) {
+                this.renderPublicRankingView();
+              }
 
               if (typeof onAfterClear === 'function') {
                 await onAfterClear();
               }
-
             } catch (err) {
               console.error("Clear correct history error:", err);
               alert("ລ້າງປະຫວັດບໍ່ສຳເລັດ");
@@ -3149,7 +3206,7 @@ const usedCode = formatPresenceLoginCode(item);
         );
       },
 
-      renderAdminWrongList() {
+renderAdminWrongList() {
         const subjNames = { lao: "ພາສາລາວ", math: "ຄະນິດສາດ", sci: "ວິທະຍາສາດ" };
         const infoEl = document.getElementById('admin-selected-student-info');
         const summaryEl = document.getElementById('admin-wrong-summary');
@@ -3267,62 +3324,157 @@ const usedCode = formatPresenceLoginCode(item);
           .filter(item => item.personalWrongCount > 0)
           .sort((a, b) => b.personalWrongCount - a.personalWrongCount);
 
+        const correctRows = Object.entries(subjectCorrects)
+          .map(([id, val]) => {
+            const agg = aggregatedById.get(id);
+            return {
+              ...(agg || {}),
+              ...(val || {}),
+              id,
+              personalCorrectCount: Number((val && val.count) || 0)
+            };
+          })
+          .filter(item => item.personalCorrectCount > 0)
+          .sort((a, b) => b.personalCorrectCount - a.personalCorrectCount);
+
         currentWrongReportList = rows;
         wrongDetailSubjectKey = adminActiveSubjectTab;
         wrongDetailMetaLabel = `[${adminSelectedStudentId}] ${studentName} · ${subjNames[adminActiveSubjectTab]}`;
 
         if (summaryEl) {
           summaryEl.className = 'text-xs font-black text-rose-300';
-          summaryEl.innerText = `${rows.length} ຂໍ້ທີ່ຜິດ · ຖືກ ${totalStudentCorrectTimes} ຄັ້ງ`;
+          summaryEl.innerText = `${rows.length} ຂໍ້ທີ່ຜິດ · ຖືກ ${correctRows.length} ຂໍ້ (${totalStudentCorrectTimes} ຄັ້ງ)`;
         }
 
         if (!listEl) return;
 
-        if (!rows.length) {
-          listEl.innerHTML = `<div class="text-center text-slate-400 py-10 bg-slate-950/50 rounded-2xl border border-slate-800">ນັກຮຽນຄົນນີ້ຍັງບໍ່ມີປະຫວັດຕອບຜິດໃນວິຊານີ້ (ຕອບຖືກ ${totalStudentCorrectTimes} ຄັ້ງ)</div>`;
+        if (!rows.length && !correctRows.length) {
+          listEl.innerHTML = `<div class="text-center text-slate-400 py-10 bg-slate-950/50 rounded-2xl border border-slate-800">ນັກຮຽນຄົນນີ້ຍັງບໍ່ມີປະຫວັດຕອບຜິດ ຫຼື ຕອບຖືກໃນວິຊານີ້</div>`;
           return;
         }
 
         listEl.innerHTML = '';
-        rows.forEach((row, idx) => {
-          const container = document.createElement('div');
-          container.className = 'wrong-report-row w-full rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-rose-400/50 transition';
 
-          const openBtn = document.createElement('button');
-          openBtn.type = 'button';
-          openBtn.className = 'flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer';
+        if (!rows.length) {
+          const emptyWrongEl = document.createElement('div');
+          emptyWrongEl.className = 'text-center text-slate-400 py-6 bg-slate-950/50 rounded-2xl border border-slate-800';
+          emptyWrongEl.textContent = 'ນັກຮຽນຄົນນີ້ຍັງບໍ່ມີປະຫວັດຕອບຜິດໃນວິຊານີ້';
+          listEl.appendChild(emptyWrongEl);
+        } else {
+          rows.forEach((row, idx) => {
+            const container = document.createElement('div');
+            container.className = 'wrong-report-row w-full rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-rose-400/50 transition';
 
-          const rank = document.createElement('span');
-          rank.className = 'w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center text-sm font-black flex-shrink-0';
-          rank.innerText = String(idx + 1);
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className = 'flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer';
 
-          const qDiv = document.createElement('div');
-          qDiv.className = 'text-sm md:text-base font-bold text-white break-words min-w-0';
-          qDiv.innerHTML = renderRichContent(row.question || '');
+            const rank = document.createElement('span');
+            rank.className = 'w-8 h-8 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center text-sm font-black flex-shrink-0';
+            rank.innerText = String(idx + 1);
 
-          openBtn.append(rank, qDiv);
-          openBtn.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
+            const qDiv = document.createElement('div');
+            qDiv.className = 'text-sm md:text-base font-bold text-white break-words min-w-0';
+            qDiv.innerHTML = renderRichContent(row.question || '');
 
-          const right = document.createElement('div');
-          right.className = 'flex items-center gap-2 flex-shrink-0 flex-wrap justify-end';
+            openBtn.append(rank, qDiv);
+            openBtn.addEventListener('click', () => this.showWrongReportDetailByIndex(idx));
 
-          const countBadge = document.createElement('span');
-          countBadge.className = 'text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-full px-3 py-1 whitespace-nowrap';
-          countBadge.textContent = `ຜິດ ${row.personalWrongCount} ຄັ້ງ (ລວມ ${row.wrongCount})`;
+            const right = document.createElement('div');
+            right.className = 'flex items-center gap-2 flex-shrink-0 flex-wrap justify-end';
 
-          const clearBtn = document.createElement('button');
-          clearBtn.type = 'button';
-          clearBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/45 border border-amber-400/40 text-amber-300 text-xs font-black transition cursor-pointer flex items-center gap-1';
-          clearBtn.innerHTML = '<i class="fa-solid fa-eraser"></i><span>ລ້າງປະຫວັດ</span>';
-          clearBtn.addEventListener('click', (ev) => {
-            ev.stopPropagation();
-            this.clearStudentQuestionWrongHistory(adminSelectedStudentId, adminActiveSubjectTab, row.id);
+            const countBadge = document.createElement('span');
+            countBadge.className = 'text-xs font-black text-rose-300 bg-rose-500/15 border border-rose-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+            countBadge.textContent = `ຜິດ ${row.personalWrongCount} ຄັ້ງ (ລວມ ${row.wrongCount})`;
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'px-3 py-1.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/45 border border-amber-400/40 text-amber-300 text-xs font-black transition cursor-pointer flex items-center gap-1';
+            clearBtn.innerHTML = '<i class="fa-solid fa-eraser"></i><span>ລ້າງປະຫວັດ</span>';
+            clearBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              this.clearStudentQuestionWrongHistory(adminSelectedStudentId, adminActiveSubjectTab, row.id);
+            });
+
+            right.append(countBadge, clearBtn);
+            container.append(openBtn, right);
+            listEl.appendChild(container);
           });
+        }
 
-          right.append(countBadge, clearBtn);
-          container.append(openBtn, right);
-          listEl.appendChild(container);
-        });
+        // ===== รายการข้อที่นักเรียนตอบถูก พร้อมปุ่มล้างประวัติ =====
+        if (correctRows.length > 0) {
+          const correctHeader = document.createElement('div');
+          correctHeader.className =
+            'w-full mt-6 mb-3 px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-black text-sm';
+          correctHeader.innerHTML =
+            `<i class="fa-solid fa-circle-check mr-2"></i>ປະຫວັດຂໍ້ທີ່ຕອບຖືກ (${correctRows.length} ຂໍ້)`;
+          listEl.appendChild(correctHeader);
+
+          correctRows.forEach((row, idx) => {
+            const container = document.createElement('div');
+            container.className =
+              'wrong-report-row w-full rounded-2xl p-4 flex items-center justify-between gap-3 hover:border-emerald-400/50 transition';
+
+            const openBtn = document.createElement('button');
+            openBtn.type = 'button';
+            openBtn.className =
+              'flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer';
+
+            const rank = document.createElement('span');
+            rank.className =
+              'w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-sm font-black flex-shrink-0';
+            rank.textContent = String(idx + 1);
+
+            const question = document.createElement('div');
+            question.className =
+              'text-sm md:text-base font-bold text-white break-words min-w-0';
+            question.innerHTML = renderRichContent(row.question || '');
+
+            openBtn.append(rank, question);
+            openBtn.addEventListener('click', () => {
+              const correctRow = {
+                ...row,
+                correctRespondents: row.correctRespondents || {
+                  [`id_${adminSelectedStudentId}`]: {
+                    name: studentName,
+                    count: row.personalCorrectCount
+                  }
+                }
+              };
+              this.openRespondentsOverlay('correct', correctRow);
+            });
+
+            const right = document.createElement('div');
+            right.className =
+              'flex items-center gap-2 flex-shrink-0 flex-wrap justify-end';
+
+            const countBadge = document.createElement('span');
+            countBadge.className =
+              'text-xs font-black text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 rounded-full px-3 py-1 whitespace-nowrap';
+            countBadge.textContent = `ຖືກ ${row.personalCorrectCount} ຄັ້ງ`;
+
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className =
+              'px-3 py-1.5 rounded-xl bg-amber-600/25 hover:bg-amber-600/45 border border-amber-400/40 text-amber-300 text-xs font-black transition cursor-pointer flex items-center gap-1';
+            clearBtn.innerHTML =
+              '<i class="fa-solid fa-eraser"></i><span>ລ້າງປະຫວັດ</span>';
+            clearBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              this.clearStudentQuestionCorrectHistory(
+                adminSelectedStudentId,
+                adminActiveSubjectTab,
+                row.id
+              );
+            });
+
+            right.append(countBadge, clearBtn);
+            container.append(openBtn, right);
+            listEl.appendChild(container);
+          });
+        }
+        // ===== จบรายการข้อที่ตอบถูก =====
 
         typesetMathIn(listEl);
       },
@@ -3986,34 +4138,47 @@ async showWrongReportById(studentId) {
             countSpan.textContent = `${item.count} ຄັ້ງ`;
             rightWrap.appendChild(countSpan);
 
-            const isWrongChoice = mode === 'choice' && !valuesMatch(choiceValue, row.correctAnswer);
-            if (isAdmin && item.idNum >= 1 && item.idNum <= 17 &&
-    (mode === 'wrong' || mode === 'correct' || isWrongChoice)) {
+const isCorrectChoice = mode === 'choice' && valuesMatch(choiceValue, row.correctAnswer);
+            const canClearWrong = mode === 'wrong' || (mode === 'choice' && !isCorrectChoice);
+            const canClearCorrect = mode === 'correct' || isCorrectChoice;
+
+            if (isAdmin && Number.isFinite(item.idNum) && item.idNum > 0 && (canClearWrong || canClearCorrect)) {
               const delBtn = document.createElement('button');
               delBtn.type = 'button';
               delBtn.className = 'px-2.5 py-1 rounded-xl bg-amber-600/25 hover:bg-amber-600/45 border border-amber-400/40 text-amber-300 text-xs font-black transition cursor-pointer flex items-center gap-1';
               delBtn.innerHTML = '<i class="fa-solid fa-eraser"></i><span>ລ້າງປະຫວັດ</span>';
               delBtn.addEventListener('click', () => {
-                const clearFunction = mode === 'correct'
-  ? this.clearStudentQuestionCorrectHistory
-  : this.clearStudentQuestionWrongHistory;
+                const clearFunction = canClearCorrect
+                  ? this.clearStudentQuestionCorrectHistory
+                  : this.clearStudentQuestionWrongHistory;
 
-clearFunction.call(this, item.idNum, subjKey, row.id, async () => {
-                  const updatedRows = this.buildQuestionDataset(subjKey, !document.getElementById('screen-full-report').classList.contains('hidden'));
-                  const updatedRow = updatedRows.find(r => r.id === row.id);
-                  if (updatedRow) {
-                    const idxInList = currentWrongReportList.findIndex(r => r.id === row.id);
-                    if (idxInList >= 0) {
-                      currentWrongReportList[idxInList] = updatedRow;
-                      currentWrongReportIndex = idxInList;
+                clearFunction.call(
+                  this,
+                  item.idNum,
+                  subjKey,
+                  row.id,
+                  async () => {
+                    const updatedRows = this.buildQuestionDataset(
+                      subjKey,
+                      !document.getElementById('screen-full-report').classList.contains('hidden')
+                    );
+                    const updatedRow = updatedRows.find(r => r.id === row.id);
+
+                    if (updatedRow) {
+                      const idxInList = currentWrongReportList.findIndex(r => r.id === row.id);
+                      if (idxInList >= 0) {
+                        currentWrongReportList[idxInList] = updatedRow;
+                        currentWrongReportIndex = idxInList;
+                      }
+                      this.renderWrongReportDetailModal(updatedRow);
+                      this.openRespondentsOverlay(mode, updatedRow, choiceValue, choiceLetter);
+                    } else {
+                      this.closeRespondentsOverlay();
                     }
-                    this.renderWrongReportDetailModal(updatedRow);
-                    this.openRespondentsOverlay(mode, updatedRow, choiceValue, choiceLetter);
-                  } else {
-                    this.closeRespondentsOverlay();
                   }
-                });
+                );
               });
+
               rightWrap.appendChild(delBtn);
             }
 
