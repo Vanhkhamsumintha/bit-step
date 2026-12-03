@@ -1688,6 +1688,30 @@
     let lastOnlineListSignature = '';
     let lastMirrorSignature = '';
 
+function isNoCooldownItem(item) {
+      if (!item) return false;
+      if (item.noCooldown === true) return true;
+      const codeStr = String(item.loginCode || '').trim();
+      if (/^x\d+$/i.test(codeStr)) return true;
+      if (String(item.userId || '').startsWith('x')) return true;
+      return false;
+    }
+
+    function formatPresenceLoginCode(item) {
+      if (!item) return '-';
+      if (item.isAdmin) return ADMIN_CODE;
+      if (item.isGuest || String(item.userId || '').startsWith('guest_')) return 'Guest';
+
+      const sourceVal = String(item.loginCode || item.userId || '').trim();
+      const numMatch = sourceVal.match(/^x?(\d+)$/i);
+      const displayNum = numMatch ? numMatch[1] : (sourceVal || '-');
+
+      if (numMatch && isNoCooldownItem(item)) {
+        return `⚡ ${displayNum}`;
+      }
+      return displayNum;
+    }
+
     function detectMobileDevice() {
       const ua = navigator.userAgent || '';
       const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
@@ -1871,9 +1895,22 @@
           ? quizQuestions[currentQIndex]
           : null;
 
+const isNoCooldown = !!(currentUser && (currentUser.noCooldown || /^x\d+$/i.test(String(currentUser.loginCode || ''))));
+        const resolvedLoginCode = currentUser
+          ? (
+              currentUser.isGuest
+                ? 'Guest'
+                : (currentUser.isAdmin
+                    ? ADMIN_CODE
+                    : (isNoCooldown ? `⚡ ${currentUser.id}` : String(currentUser.id)))
+            )
+          : '-';
+
         const payload = {
           sessionKey: SESSION_KEY,
           userId: currentUser ? currentUser.id : 'unauthenticated',
+          loginCode: resolvedLoginCode,
+          noCooldown: isNoCooldown,
           userName: currentUser ? currentUser.name : 'ຜູ້ເຂົ້າຊົມ (ຍັງບໍ່ໄດ້ລົງຊື່)',
           isAdmin: !!(currentUser && currentUser.isAdmin),
           isGuest: !!(currentUser && currentUser.isGuest),
@@ -1956,7 +1993,7 @@
         const inputVal = (document.getElementById('input-student-id').value || '').trim();
 
         if (inputVal === ADMIN_CODE) {
-          currentUser = { id: ADMIN_CODE, name: 'ຜູ້ດູແລລະບົບ (Admin)', isAdmin: true, noCooldown: true, isGuest: false };
+          currentUser = { id: ADMIN_CODE, loginCode: ADMIN_CODE, name: 'ຜູ້ດູແລລະບົບ (Admin)', isAdmin: true, noCooldown: true, isGuest: false };
           this.updateHeaderBadge();
           publishPresenceSnapshot();
           this.showAdminPanel();
@@ -2000,6 +2037,7 @@
 
         const tempUser = {
           id: pendingLogin.id,
+          loginCode: pendingLogin.rawCode || String(pendingLogin.id),
           name: STUDENTS[pendingLogin.id],
           isAdmin: false,
           noCooldown: !!pendingLogin.noCooldown,
@@ -2038,7 +2076,7 @@
 
       loginAsGuest() {
         const guestId = 'guest_' + Math.floor(Math.random() * 8999 + 1000);
-        currentUser = { id: guestId, name: '(Guest)', isAdmin: false, noCooldown: false, isGuest: true };
+        currentUser = { id: guestId, loginCode: 'Guest', name: '(Guest)', isAdmin: false, noCooldown: false, isGuest: true };
         publishPresenceSnapshot();
         this.afterLoginSuccess();
       },
@@ -2387,6 +2425,7 @@
           items: list.map(i => ({
             key: i.key,
             userId: i.userId,
+            loginCode: formatPresenceLoginCode(i),
             userName: i.userName,
             isMobile: !!i.isMobile,
             screenId: i.screenId,
@@ -2421,6 +2460,12 @@
             ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40"><i class="fa-solid fa-mobile-screen-button mr-1"></i>ມືຖື</span>`
             : `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/40"><i class="fa-solid fa-laptop mr-1"></i>ຄອມ</span>`;
 
+const usedCode = formatPresenceLoginCode(item);
+          const hasLightning = isNoCooldownItem(item);
+          const codeBadgeClass = hasLightning
+            ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+            : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
+          const codeBadge = `<span class="text-[11px] font-black px-2 py-0.5 rounded-lg border ${codeBadgeClass}" title="ລະຫັດທີ່ໃຊ້ເຂົ້າລະບົບ"><i class="fa-solid fa-key mr-1 text-[9px]"></i>ລະຫັດ: ${escapeHtml(usedCode)}</span>`;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `w-full text-left p-3.5 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2 ${
@@ -2431,9 +2476,10 @@
 
           btn.innerHTML = `
             <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 flex-shrink-0"></span>
                 <span class="font-black text-sm text-white truncate">${escapeHtml(item.userName || 'ຜູ້ໃຊ້')}</span>
+                ${codeBadge}
                 ${deviceBadge}
               </div>
               <div class="text-xs text-cyan-300 mt-1 truncate">${escapeHtml(screenLabels[item.screenId] || item.screenId || 'ອອນລາຍ')}</div>
@@ -2456,6 +2502,7 @@
         const mirrorSig = JSON.stringify({
           key: item.key,
           userName: item.userName,
+          loginCode: formatPresenceLoginCode(item),
           isMobile: !!item.isMobile,
           screenId: item.screenId,
           activeSubject: item.activeSubject,
@@ -2482,11 +2529,16 @@
         };
 
         const deviceText = item.isMobile ? '📱 ຫຼິ້ນຜ່ານมือถือ' : '💻 ຫຼິ້ນຜ່ານคอมพิวเตอร์';
+const usedCode = formatPresenceLoginCode(item);
+        const hasLightning = isNoCooldownItem(item);
+        const mirrorCodeClass = hasLightning
+          ? 'bg-amber-500/20 text-amber-300 border-amber-400/50'
+          : 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
         const sec = Number(item.secondsLeft || 0);
         const mm = String(Math.floor(sec / 60)).padStart(2, '0');
         const ss = String(sec % 60).padStart(2, '0');
 
-        if (nameEl) nameEl.innerHTML = `${escapeHtml(item.userName || 'ຜູ້ໃຊ້')} <span class="ml-2 text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">${deviceText}</span>`;
+        if (nameEl) nameEl.innerHTML = `${escapeHtml(item.userName || 'ຜູ້ໃຊ້')} <span class="ml-2 text-xs font-black px-2.5 py-0.5 rounded-lg border ${mirrorCodeClass}"><i class="fa-solid fa-key mr-1"></i>ລະຫັດ: ${escapeHtml(usedCode)}</span> <span class="ml-1.5 text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">${deviceText}</span>`;
         if (metaEl) {
           metaEl.textContent = `${screenLabels[item.screenId] || item.screenId}${item.activeSubject ? ` · ວິຊາ${subjNames[item.activeSubject] || item.activeSubject}` : ''}${item.screenId === 'screen-quiz' ? ` · ຂໍ້ທີ ${(Number(item.currentQIndex || 0) + 1)}/30 · ເວລາ ${mm}:${ss}` : ''}`;
         }
